@@ -47,6 +47,7 @@ export type PromptTemplate = ReadingWritingMessages & {
   readonly topicSafetyBlock: string;
   readonly topicFocusBlock: string;
   readonly userContextBlock: string;
+  readonly prioritizeWrittenContext?: boolean;
   readonly lines: readonly string[];
 };
 
