@@ -332,6 +332,7 @@ const tarotMessagesSchema = {
     topicSafetyBlock: "string",
     topicFocusBlock: "string",
     userContextBlock: "string",
+    prioritizeWrittenContext: "boolean",
     lines: ["string"],
   },
   spreads: exactRecordSchema(spreadIds, {

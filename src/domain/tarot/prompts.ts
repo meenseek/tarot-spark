@@ -99,15 +99,25 @@ export function buildPrompt(
       )
     : "";
 
+  const prioritizeWrittenContext =
+    template.prioritizeWrittenContext && userContextBlock !== "";
+  const contextLine = "{userContextBlock}";
+  const promptLines = prioritizeWrittenContext
+    ? [
+        ...template.lines.slice(0, 1),
+        contextLine,
+        ...template.lines.slice(1).filter((line) => line !== contextLine),
+      ]
+    : template.lines;
+  const writingInstructions = prioritizeWrittenContext
+    ? [template.narrationInstruction, ...template.readingInstructions]
+    : getReadingWritingInstructions(template, topic.id, questionId);
+
   return formatTemplateStrict(
-    template.lines.join("\n"),
+    promptLines.join("\n"),
     {
       cards: cardLines,
-      readingInstructions: getReadingWritingInstructions(
-        template,
-        topic.id,
-        questionId,
-      ).join("\n"),
+      readingInstructions: writingInstructions.join("\n"),
       answerTargetInstruction: answerTarget.instruction,
       readingFocusBlock,
       readingStyleInstruction: readingStyle.instruction,
