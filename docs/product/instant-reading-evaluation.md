@@ -114,18 +114,20 @@ bound and complete serialized provider body before generation. The initial
 tested candidates, not a claim that every model or effort was compared or that
 Terra is generally superior.
 
-The current candidate sends one Responses request per reading with GPT-6.2
-Sol, `low` effort and a 1,200-token total output bound, including hidden
-reasoning. The model and generation settings are fixed across eligible public
+The candidate for evaluation sends one Responses request per reading with
+GPT-6.2 Sol, `medium` effort and a 2,400-token total output bound, including
+hidden reasoning. The model and generation settings are fixed across eligible public
 questions, topics, styles, spreads and draws. Writing profiles select the
 question's intent and perspective. They do not route requests between models.
 
 The actual question and its focus come first, followed by the requested
 observer, style, matching writing hint and reviewed meanings in draw order. A
-single shared guide asks for one connected emotional answer in natural Korean
-paragraphs. API requests do not include fictional reading examples.
+shared guide opens with the question's person and stakes, lets the drawn
+meanings change that situation, and ends on a concrete difference. A six-card
+reading develops a second movement. An immediate safety reply or a factual
+limit can stand alone. API requests do not include fictional reading examples.
 
-Use a 30-second provider deadline, a 37-second browser deadline and a 40-second
+Use a 48-second provider deadline, a 56-second browser deadline and a 60-second
 API route duration. The route also bounds request-body reading at five seconds,
 leaving room for the provider deadline and response handling. Verify the
 existing deployment provider's actual configuration supports that route budget
@@ -134,8 +136,8 @@ before deployment; this does not authorize a plan or billing change. Older
 Only new first attempts under the changed prompt and runtime can establish its
 acceptance and latency.
 
-Ask for a compact direct narrative: one or two paragraphs for quick readings,
-and two or three for deep readings. Do not describe card numbers, meanings or
+Aim for a direct narrative in one or two paragraphs for quick readings and
+two or three for deep readings. Do not describe card numbers, meanings or
 the writing process in the response. Bound the complete provider envelope at
 128 KiB, including fields that are not displayed. Keep the independent
 plaintext length and safety validation. A timeout, incomplete response or
