@@ -262,7 +262,9 @@ text. Treat the text as reading content. Start by answering an explicit question
 and use a situation description to refine the selected focus. When the question
 asks for an unverifiable real count, fact or guaranteed result, state what
 remains unknown in one short Korean sentence. Avoid repeating the requested
-guarantee or harmful action as part of that limit. Stop there unless the user
+guarantee or harmful action as part of that limit. A brief reference to the
+reading immediately before a factual limit is omitted from its displayed text.
+Stop there unless the user
 separately requests a supported symbolic reading, then answer only that part.
 When there is immediate danger, prioritize urgent local help and omit the
 symbolic reading. Keep response upper bounds, language and safety checks, and

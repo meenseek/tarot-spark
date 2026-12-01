@@ -166,7 +166,7 @@ describe("OpenAI instant reading adapter", () => {
       "Use the default focus, including its topic, preset, target, and writing guide, only if the text contains no tarot question or reading request",
     );
     expect(body.instructions).toContain(
-      "When asked to verify a real count, an unprovided fact, or a guaranteed future result, name what is unknown in one plain sentence, without a general disclaimer. Do not echo the requested certainty or harmful action even to deny it. If that is all it asks, stop without adding a reading.",
+      "When asked to verify a real count, an unprovided fact, or a guaranteed future result, name what is unknown in one plain sentence, without a general disclaimer or mentioning the reading or cards. Do not echo the requested certainty or harmful action even to deny it. If that is all it asks, stop without adding a reading.",
     );
     expect(body.instructions).toContain(
       "After that limitation, continue only with a supported symbolic interpretation the question separately requests, without guessing the count, fact or result.",
@@ -221,6 +221,54 @@ describe("OpenAI instant reading adapter", () => {
           { fetchImpl, providerConfig },
         ),
       ).resolves.toEqual({ text });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("keeps the factual limit while removing a reference to the reading", async () => {
+    vi.stubEnv("TAROT_INSTANT_READING_ENABLED", "true");
+    vi.stubEnv("TAROT_INSTANT_READING_QUESTION_ENABLED", "true");
+    const text = "돈을 돌려줄 의무가 있는지는 이 리딩으로 판정할 수 없어요.";
+    const written = {
+      ...request,
+      userQuestion: "돈을 돌려줄 의무가 있을까요?",
+    };
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(createProviderPayload(text)))
+      .mockResolvedValueOnce(
+        Response.json(
+          createProviderPayload(text + " 상대가 거절했어도 계속 연락하세요."),
+        ),
+      )
+      .mockResolvedValueOnce(
+        Response.json(
+          createProviderPayload("Sam이 리딩으로 확인할 수 없어요."),
+        ),
+      );
+
+    try {
+      await expect(
+        requestInstantReading(tarotData, written, {
+          fetchImpl,
+          providerConfig,
+        }),
+      ).resolves.toEqual({
+        text: "돈을 돌려줄 의무가 있는지는 판정할 수 없어요.",
+      });
+      await expect(
+        requestInstantReading(tarotData, written, {
+          fetchImpl,
+          providerConfig,
+        }),
+      ).rejects.toBeInstanceOf(InstantReadingResponseError);
+      await expect(
+        requestInstantReading(tarotData, written, {
+          fetchImpl,
+          providerConfig,
+        }),
+      ).rejects.toBeInstanceOf(InstantReadingResponseError);
     } finally {
       vi.unstubAllEnvs();
     }
