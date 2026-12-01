@@ -126,6 +126,15 @@ and server-generated readings:
    condition, and a reflection question. Keep necessary consent and safety
    boundaries clear without letting them replace the requested reading.
 
+Copied readings open on the person and what is at stake, let a later drawn
+meaning change how that situation reads, and end on the specific difference
+the question brings into view. A three-card reading follows one turn. A
+six-card reading uses the middle meanings to complicate the first impression
+and the later meanings to open or narrow a possibility. These are writing
+guidelines for continuous prose. They do not prescribe visible sections.
+An answer that only needs a short factual limit or immediate safety reply
+stands on its own.
+
 Question relevance, coherent symbolism, readability and immersion require
 content evaluation. A parser accepting the text does not establish them.
 Length and the number of method elements are not quality targets.

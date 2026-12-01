@@ -42,6 +42,7 @@ export type TarotCard = {
 };
 
 export type PromptTemplate = ReadingWritingMessages & {
+  readonly immersiveNarrationInstruction: string;
   readonly cardLine: string;
   readonly questionFocusBlock: string;
   readonly topicSafetyBlock: string;
