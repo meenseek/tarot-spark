@@ -314,6 +314,7 @@ const tarotMessagesSchema = {
   }),
   promptTemplate: {
     narrationInstruction: "string",
+    immersiveNarrationInstruction: "string",
     readingInstructions: ["string"],
     questionWritingInstructions: optionalSchema(
       exactRecordSchema(

@@ -117,7 +117,10 @@ export function buildPrompt(
     promptLines.join("\n"),
     {
       cards: cardLines,
-      readingInstructions: writingInstructions.join("\n"),
+      readingInstructions: [
+        ...writingInstructions,
+        template.immersiveNarrationInstruction,
+      ].join("\n"),
       answerTargetInstruction: answerTarget.instruction,
       readingFocusBlock,
       readingStyleInstruction: readingStyle.instruction,

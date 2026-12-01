@@ -726,6 +726,9 @@ describe("question material and owned writing policy", () => {
         expect(
           prompt.split(data.promptTemplate.narrationInstruction),
         ).toHaveLength(2);
+        expect(
+          prompt.split(data.promptTemplate.immersiveNarrationInstruction),
+        ).toHaveLength(2);
       }
     },
   );
