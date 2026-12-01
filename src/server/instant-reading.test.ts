@@ -590,6 +590,9 @@ describe("OpenAI instant reading adapter", () => {
     expect(body.input.startsWith(`질문: ${question.title}\n주제:`)).toBe(true);
     expect(body.input.split(guard)).toHaveLength(2);
     expect(body.input).toContain(
+      "질문이나 상황에 주어지지 않은 새 기회의 자원·안정성·보상·지원이 이미 갖춰졌다고 말하지 마세요",
+    );
+    expect(body.input).toContain(
       "포기할 수도 있는 일이나 기회를 업무 장면 하나로",
     );
     expect(
