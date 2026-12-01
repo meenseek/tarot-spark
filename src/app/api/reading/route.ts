@@ -11,7 +11,7 @@ import {
 } from "@/server/instant-reading-config";
 
 export const runtime = "nodejs";
-export const maxDuration = 40;
+export const maxDuration = 60;
 
 const noStoreHeaders = {
   "Cache-Control": "no-store",
