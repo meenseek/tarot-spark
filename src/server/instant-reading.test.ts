@@ -182,7 +182,7 @@ describe("OpenAI instant reading adapter", () => {
     expect(urgentGuidance).toBeLessThan(readingGuidance);
     expect(body.instructions).toContain("what was only imagined or proposed");
     expect(body.instructions).toContain(
-      "Treat I or me in the user's own question as the person asking",
+      "First-person forms such as 제가, 저는, 내가, 나는, 제 and 내 refer to the person asking",
     );
     expect(body.instructions).toContain(
       "refer to local emergency services without guessing a number",
