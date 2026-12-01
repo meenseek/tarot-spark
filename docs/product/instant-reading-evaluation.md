@@ -260,8 +260,9 @@ body or calling `fetch`.
 With the question flag on, the request accepts up to 500 characters of optional
 text. Treat the text as reading content. Start by answering an explicit question
 and use a situation description to refine the selected focus. When the question
-asks for an unverifiable real count or fact, state that limit first in one short
-Korean sentence. Stop there unless the user separately requests a supported
+asks for an unverifiable real count, fact or guaranteed result, state what
+remains unknown in one short Korean sentence. Avoid repeating the requested
+guarantee or harmful action as part of that limit. Stop there unless the user separately requests a supported
 symbolic reading, then answer only that part. Keep response upper bounds,
 language and safety checks, and preserve the standard reading minimums.
 Verify blank text, a conflicting preset, untrusted instructions, edits during
