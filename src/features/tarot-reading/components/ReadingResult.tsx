@@ -25,7 +25,6 @@ type ReadingResultProps = {
   readonly copy: TarotReadingCopy;
   readonly copyState: CopyState;
   readonly currentCustomization?: ReactNode;
-  readonly readingStyleCustomization?: ReactNode;
   readonly instantReadingNotice?: string | undefined;
   readonly hasKakaoShare: boolean;
   readonly hasNativeShare: boolean;
@@ -58,7 +57,6 @@ export function ReadingResult({
   copy,
   copyState,
   currentCustomization,
-  readingStyleCustomization,
   instantReadingNotice,
   hasKakaoShare,
   hasNativeShare,
@@ -257,7 +255,6 @@ export function ReadingResult({
             />
           )}
           {resultActions}
-          {readingStyleCustomization}
           {!instantReadingQuestionAvailable && currentCustomization}
 
           <details

@@ -699,29 +699,13 @@ for (const ko of [true, false]) {
       const settings = preferences.locator(":scope > summary");
       await expect(preferences).not.toHaveAttribute("open", "");
       await expect(settings).toContainText(
-        ko
-          ? /카드·답변 설정.*빠른 3장.*균형 있게/
-          : /Card and answer settings.*Quick 3-card.*Balanced/,
+        ko ? /카드 장수.*빠른 3장/ : /Card count.*Quick 3-card/,
       );
       await settings.click();
-      await expect(form.getByRole("radio")).toHaveCount(6);
+      await expect(form.getByRole("radio")).toHaveCount(2);
       const names = ko
-        ? [
-            "빠른 3장",
-            "심화 6장",
-            "균형 있게",
-            "솔직하고 분명하게",
-            "현실적인 행동",
-            "마음과 관계에 초점",
-          ]
-        : [
-            "Quick 3-card",
-            "Deep 6-card",
-            "Balanced",
-            "Direct",
-            "Practical",
-            "Relationship focus",
-          ];
+        ? ["빠른 3장", "심화 6장"]
+        : ["Quick 3-card", "Deep 6-card"];
       for (const name of names) {
         const radio = page.getByRole("radio", { name, exact: true });
         await expect(radio).toBeVisible();
@@ -749,12 +733,6 @@ for (const ko of [true, false]) {
         exact: true,
       });
       await expect(quick).toBeChecked();
-      await expect(
-        form.getByRole("radio", {
-          name: ko ? "균형 있게" : "Balanced",
-          exact: true,
-        }),
-      ).toBeChecked();
       const quickBox = await page
         .locator(".ts-choice-card--setting")
         .filter({ has: quick })
@@ -823,19 +801,9 @@ for (const ko of [true, false]) {
       );
 
       if (width === 320) await settings.click();
-      const preferenceGroups = page
-        .getByTestId("reading-preferences")
-        .locator(".ts-choice-group--settings");
-      const spreadBox = await preferenceGroups.nth(0).boundingBox();
-      const styleBox = await preferenceGroups.nth(1).boundingBox();
-      if (formWidth < 640) {
-        expect(styleBox?.y ?? 0).toBeGreaterThanOrEqual(
-          (spreadBox?.y ?? 0) + (spreadBox?.height ?? 0),
-        );
-      } else {
-        expect(styleBox?.y).toBe(spreadBox?.y);
-        expect(styleBox?.x ?? 0).toBeGreaterThan(spreadBox?.x ?? 0);
-      }
+      await expect(
+        preferences.locator(".ts-choice-group--settings"),
+      ).toHaveCount(1);
 
       await settings.click();
       const picker = page.getByTestId("public-question-picker");
@@ -898,14 +866,7 @@ test("completes an expanded-question setup by keyboard in short windows", async 
       await expect(
         form.getByRole("radio", { name: ko ? /심화 6장/ : /Deep 6-card/ }),
       ).toBeChecked();
-      await page.keyboard.press("Tab");
-      await expect(
-        form.getByRole("radio", { name: ko ? /균형 있게/ : /Balanced/ }),
-      ).toBeFocused();
-      await page.keyboard.press("ArrowRight");
-      await expect(
-        form.getByRole("radio", { name: ko ? /솔직하고 분명하게/ : /Direct/ }),
-      ).toBeChecked();
+      await expect(form.getByRole("radio")).toHaveCount(2);
       const draw = page.getByRole("button", {
         name: ko ? "카드 6장 뽑기" : "Draw 6 cards",
         exact: true,

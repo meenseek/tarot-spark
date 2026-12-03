@@ -73,10 +73,6 @@ for (const locale of ["ko", "en"] as const) {
         name: ko ? "심화 6장" : "Deep 6-card",
         exact: true,
       });
-      const direct = page.getByRole("radio", {
-        name: ko ? "솔직하고 분명하게" : "Direct",
-        exact: true,
-      });
       const brand = page
         .getByTestId("site-header")
         .getByRole("link", { name: "tarot-spark", exact: true });
@@ -98,7 +94,7 @@ for (const locale of ["ko", "en"] as const) {
         const settings = page.getByTestId("reading-preferences");
         await expect(settings).not.toHaveAttribute("open", "");
         await expect(settings.locator(":scope > summary")).toContainText(
-          ko ? /빠른 3장.*균형 있게/ : /Quick 3-card.*Balanced/,
+          ko ? /빠른 3장/ : /Quick 3-card/,
         );
         await expect(context).toHaveValue("");
       }
@@ -134,7 +130,6 @@ for (const locale of ["ko", "en"] as const) {
       await expect(context).toHaveValue("");
       await openReadingPreferences(page);
       await deep.check();
-      await direct.check();
       await brand.click();
       await expectCleanHome();
 
@@ -148,7 +143,6 @@ for (const locale of ["ko", "en"] as const) {
       await expect(context).toHaveValue("");
       await openReadingPreferences(page);
       await deep.check();
-      await direct.check();
       await brand.click();
       await expectCleanHome();
     });
@@ -189,9 +183,7 @@ test("keeps the Korean Instagram campaign through the first draw", async ({
   );
   const settings = page.getByTestId("reading-preferences");
   await expect(settings).not.toHaveAttribute("open", "");
-  await expect(settings.locator(":scope > summary")).toContainText(
-    /빠른 3장.*마음과 관계에 초점/,
-  );
+  await expect(settings.locator(":scope > summary")).toContainText(/빠른 3장/);
 
   await page.getByRole("button", { name: "카드 3장 뽑기" }).click();
 
@@ -202,7 +194,7 @@ test("keeps the Korean Instagram campaign through the first draw", async ({
     return (
       url.pathname === "/ko" &&
       url.searchParams.get("topic") === "relationship-flow" &&
-      url.searchParams.get("style") === "relational" &&
+      !url.searchParams.has("style") &&
       cards?.length === 3 &&
       url.searchParams.get("source") === "instagram" &&
       url.searchParams.get("campaign") === "prompt-education"
@@ -275,7 +267,7 @@ test("carries a question from setup to the copy result", async ({ page }) => {
     });
     await expect(context).toHaveValue("");
     await openReadingPreferences(page);
-    await expect(form.getByRole("radio")).toHaveCount(6);
+    await expect(form.getByRole("radio")).toHaveCount(2);
     for (const option of await form.getByRole("radio").all())
       await expect(option).toBeVisible();
     await page
@@ -284,15 +276,6 @@ test("carries a question from setup to the copy result", async ({ page }) => {
         exact: true,
       })
       .check();
-    await page
-      .getByRole("radio", {
-        name: ko ? "솔직하고 분명하게" : "Direct",
-        exact: true,
-      })
-      .check();
-    await expect(
-      page.getByText(ko ? /돌려 말하지 않고/ : /Name the clearest theme/),
-    ).toBeVisible();
     await context.fill("I want to understand what I can change.");
     await page
       .getByRole("button", {
@@ -312,7 +295,7 @@ test("carries a question from setup to the copy result", async ({ page }) => {
         : "Your situation is included in the prompt.",
     );
     expect(new URL(page.url()).searchParams.get("spread")).toBe("deep");
-    expect(new URL(page.url()).searchParams.get("style")).toBe("direct");
+    expect(new URL(page.url()).searchParams.has("style")).toBe(false);
     expect(page.url()).not.toContain("I+want");
     await page
       .getByRole("button", {
@@ -1741,14 +1724,13 @@ for (const width of [320, 1280]) {
   });
 }
 
-test("creates a direct six-card prompt while keeping context private", async ({
+test("creates a six-card prompt while keeping context private", async ({
   page,
 }) => {
   await page.goto("/");
 
   await openReadingPreferences(page);
   await page.getByRole("radio", { name: /Deep 6-card/ }).check();
-  await page.getByRole("radio", { name: /Direct/ }).check();
 
   await page.getByRole("button", { name: "Draw 6 cards" }).click();
   await openCopyContext(page);
@@ -1763,14 +1745,12 @@ test("creates a direct six-card prompt while keeping context private", async ({
   await expect(page.getByLabel("Generated prompt")).toContainText(
     "Drawn cards (6-card reading)",
   );
-  await expect(page.getByLabel("Generated prompt")).toContainText(
-    "Tone: Direct",
-  );
+  await expect(page.getByLabel("Generated prompt")).not.toContainText("Tone:");
   await expect(page.getByLabel("Generated prompt")).toContainText(
     "Should I stay at this company?",
   );
   await expect(page).toHaveURL(/spread=deep/);
-  await expect(page).toHaveURL(/style=direct/);
+  await expect(page).not.toHaveURL(/[?&]style=/);
   await expect(page).not.toHaveURL(/manager|company|context/i);
 });
 
@@ -1957,11 +1937,7 @@ for (const width of [390, 1280]) {
       .fill("이 상황은 복사할 질문에만 담겨야 해요.");
     await expect(body).toHaveText(originalText);
     expect(requests).toBe(1);
-    await page.getByTestId("current-reading-style").locator("summary").click();
-    await page
-      .getByRole("radio", { name: "솔직하고 분명하게", exact: true })
-      .check();
-    await expect(page.getByTestId("instant-reading-result")).toHaveCount(0);
+    await expect(page.getByTestId("current-reading-style")).toHaveCount(0);
     expect(
       await page
         .locator("[data-card-id]")
@@ -1969,17 +1945,14 @@ for (const width of [390, 1280]) {
           elements.map((el) => el.getAttribute("data-card-id")),
         ),
     ).toEqual(originalCards);
-    expect(new URL(page.url()).searchParams.get("drawStyle")).toBe("balanced");
-    await page.getByRole("button", { name: "AI에게 바로 질문하기" }).click();
-    await expect(heading).toBeFocused();
-    expect(lastRequest["styleId"]).toBe("direct");
+    expect(lastRequest["styleId"]).toBe("balanced");
     expect(JSON.stringify(lastRequest)).not.toContain("복사할 질문에만");
     await page.getByTestId("next-reading-action").click();
     await page
       .getByRole("button", { name: "이전 카드 결과로 돌아가기" })
       .click();
     await expect(page.getByTestId("instant-reading-result")).toBeVisible();
-    expect(requests).toBe(2);
+    expect(requests).toBe(1);
   });
 
   test(`recovers a failed interpretation without another API call at ${width}px`, async ({
@@ -2136,7 +2109,7 @@ test("redraws with the committed settings and ignores an older AI response", asy
   expect(requests[1]).toMatchObject({
     topicId: "love",
     spreadId: "deep",
-    styleId: "direct",
+    styleId: "balanced",
   });
   expect(JSON.stringify(requests[1])).not.toContain(privateQuestion);
   const cards = new URL(page.url()).searchParams.get("cards")?.split(",");
@@ -2350,7 +2323,7 @@ test("serves the relationship guide and a noindex privacy-safe share preview", a
     page.getByRole("link", { name: "Start with three cards" }).first(),
   ).toHaveAttribute(
     "href",
-    "/?topic=relationship-flow&style=relational&source=naver&campaign=topic-guide",
+    "/?topic=relationship-flow&source=naver&campaign=topic-guide",
   );
   await expect(page.getByRole("link", { name: "한국어" })).toHaveAttribute(
     "href",
@@ -2517,7 +2490,7 @@ test("renders a shared reading first and keeps its localized share route", async
   ).toBe(true);
   await expect(page.getByRole("link", { name: "한국어" })).toHaveAttribute(
     "href",
-    "/ko/share?topic=relationship-flow&style=relational&cards=the-fool%2Cthe-lovers%2Cthe-star&source=instagram&campaign=vertical-slice",
+    "/ko/share?topic=relationship-flow&drawStyle=relational&cards=the-fool%2Cthe-lovers%2Cthe-star&source=instagram&campaign=vertical-slice",
   );
 
   await page.getByRole("link", { name: "한국어" }).click();
@@ -2555,7 +2528,7 @@ async function expectRedrawTabOrderAfter(
   await expect(page.getByTestId("next-reading-action")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByTestId("current-reading-style").locator("summary"),
+    page.getByTestId("current-prompt-customization").locator("summary"),
   ).toBeFocused();
 }
 

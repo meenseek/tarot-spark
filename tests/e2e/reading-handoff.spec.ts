@@ -243,14 +243,7 @@ for (const locale of ["ko", "en"] as const) {
         ).toBeLessThanOrEqual(width);
         await details.locator("summary").click();
         await expect(art.locator("img")).toHaveCount(0);
-        await page
-          .getByTestId("current-reading-style")
-          .locator("summary")
-          .click();
-        await page
-          .getByRole("radio", { name: ko ? /솔직하고 분명하게/ : /Direct/ })
-          .check();
-        await expect(feedback).toHaveCount(0);
+        await expect(page.getByTestId("current-reading-style")).toHaveCount(0);
       });
     }
   }
@@ -276,8 +269,13 @@ test("manual copy recovery selects the prompt and clears feedback when it change
       return field.selectionEnd - field.selectionStart === field.value.length;
     }),
   ).toBe(true);
-  await page.getByTestId("current-reading-style").locator("summary").click();
-  await page.getByRole("radio", { name: /Direct/ }).check();
+  await page
+    .getByTestId("current-prompt-customization")
+    .locator("summary")
+    .click();
+  await page
+    .getByRole("textbox", { name: /Your situation or question/ })
+    .fill("A new private question");
   await expect(status).toHaveCount(0);
 });
 

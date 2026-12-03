@@ -183,10 +183,9 @@ the number or order of its DOM wrappers.
   text editable in the result's copy-context disclosure, with only one input
   mounted at a time. Preserve the existing locale handoff and next-draw cancel
   behavior. Use four initial rows and allow resizing at narrow widths.
-- Put card count and answer style in one native settings disclosure, closed by
-  default. Always show both selected values in its summary. Inside, retain
-  two-column radio choices with at least 48px targets and the selected style
-  description. Defaults must work without opening settings.
+- Put card count in a native disclosure, closed by default. Show the selected
+  spread in its summary. Retain two-column radio choices with at least 48px
+  targets. The default draw works without opening the disclosure.
 - Keep the suggested-question catalog in its own disclosure so direct writing,
   inspiration and optional settings are distinct choices rather than mandatory
   steps.

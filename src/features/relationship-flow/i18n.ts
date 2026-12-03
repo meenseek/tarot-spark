@@ -73,7 +73,7 @@ export function getRelationshipFlowReadingPath(
   attribution?: ReadingUrlAttribution,
 ) {
   return appendAttribution(
-    `${getLocalePath(locale)}?topic=relationship-flow&style=relational`,
+    `${getLocalePath(locale)}?topic=relationship-flow`,
     attribution,
   );
 }
@@ -83,7 +83,7 @@ export function getRelationshipFlowDeepReadingPath(
   attribution?: ReadingUrlAttribution,
 ) {
   return appendAttribution(
-    `${getLocalePath(locale)}?topic=relationship-flow&spread=deep&style=relational`,
+    `${getLocalePath(locale)}?topic=relationship-flow&spread=deep`,
     attribution,
   );
 }

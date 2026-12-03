@@ -41,7 +41,6 @@ export type SessionAction =
     }
   | { readonly type: "CLEAR_DRAFT_QUESTION" }
   | { readonly type: "SET_DRAFT_SPREAD"; readonly spreadId: SpreadId }
-  | { readonly type: "SET_DRAFT_STYLE"; readonly styleId: ReadingStyleId }
   | {
       readonly type: "SET_DRAFT_PRIVATE_CONTEXT";
       readonly privateContext: string;
@@ -50,7 +49,6 @@ export type SessionAction =
   | { readonly type: "CANCEL_EDIT" }
   | { readonly type: "DRAW_COMMIT"; readonly cards: readonly DrawnCard[] }
   | { readonly type: "REDRAW_COMMIT"; readonly cards: readonly DrawnCard[] }
-  | { readonly type: "SET_CURRENT_STYLE"; readonly styleId: ReadingStyleId }
   | {
       readonly type: "SET_CURRENT_PRIVATE_CONTEXT";
       readonly privateContext: string;
@@ -93,8 +91,6 @@ export function readingSessionReducer(
       return clearDraftQuestion(session);
     case "SET_DRAFT_SPREAD":
       return updateDraft(session, "spreadId", action.spreadId);
-    case "SET_DRAFT_STYLE":
-      return updateDraft(session, "styleId", action.styleId);
     case "SET_DRAFT_PRIVATE_CONTEXT":
       return updateDraft(session, "privateContext", action.privateContext);
     case "ENTER_EDIT":
@@ -123,23 +119,6 @@ export function readingSessionReducer(
       return session.mode === "result"
         ? commitDraw(session.current.inputs, action.cards, session.current)
         : session;
-    case "SET_CURRENT_STYLE":
-      if (
-        session.mode !== "result" ||
-        session.current.inputs.styleId === action.styleId
-      ) {
-        return session;
-      }
-
-      return {
-        mode: "result",
-        current: {
-          ...session.current,
-          inputs: { ...session.current.inputs, styleId: action.styleId },
-          shareChangeId: session.current.shareChangeId + 1,
-          promptChangeId: session.current.promptChangeId + 1,
-        },
-      };
     case "SET_CURRENT_PRIVATE_CONTEXT":
       if (
         session.mode !== "result" ||

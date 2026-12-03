@@ -15,9 +15,7 @@ export type TarotReadingMessages = {
   readonly heading: string;
   readonly intro: string;
   readonly personalizationHeading: string;
-  readonly personalizationIntro: string;
   readonly spreadSelectorLabel: string;
-  readonly readingStyleSelectorLabel: string;
   readonly contextLabel: string;
   readonly contextInputLabel: string;
   readonly contextOptional: string;
@@ -43,9 +41,6 @@ export type TarotReadingMessages = {
   readonly currentReadingSettings: string;
   readonly customizeCurrent: string;
   readonly customizeCurrentIntro: string;
-  readonly customizeReadingStyle: string;
-  readonly customizeReadingStyleIntro: string;
-  readonly styleResetNotice: string;
   readonly editNextReading: string;
   readonly redrawSameSettings: string;
   readonly editNextHeading: string;
@@ -143,9 +138,6 @@ export function getTarotReadingCopy(locale: Locale): TarotReadingCopy {
     currentReadingSettings: copy.currentReadingSettings,
     customizeCurrent: copy.customizeCurrent,
     customizeCurrentIntro: copy.customizeCurrentIntro,
-    customizeReadingStyle: copy.customizeReadingStyle,
-    customizeReadingStyleIntro: copy.customizeReadingStyleIntro,
-    styleResetNotice: copy.styleResetNotice,
     dailyQuestionLink: copy.dailyQuestionLink,
     disclaimer: copy.disclaimer,
     drawButton: copy.drawButton,
@@ -174,7 +166,6 @@ export function getTarotReadingCopy(locale: Locale): TarotReadingCopy {
     manualShareUrlLabel: copy.manualShareUrlLabel,
     moneyDisclaimer: copy.moneyDisclaimer,
     personalizationHeading: copy.personalizationHeading,
-    personalizationIntro: copy.personalizationIntro,
     placeholderCardName: copy.placeholderCardName,
     promptReady: copy.promptReady,
     promptContextIncluded: copy.promptContextIncluded,
@@ -182,7 +173,6 @@ export function getTarotReadingCopy(locale: Locale): TarotReadingCopy {
     promptContentDisclosure: copy.promptContentDisclosure,
     promptContentClose: copy.promptContentClose,
     promptCopyBlockedAction: copy.promptCopyBlockedAction,
-    readingStyleSelectorLabel: copy.readingStyleSelectorLabel,
     resultHeading: copy.resultHeading,
     cardOverviewLabel: copy.cardOverviewLabel,
     sharedReading: copy.sharedReading,

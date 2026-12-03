@@ -95,11 +95,11 @@
     },
     {
       "question": "What does the copied prompt include?",
-      "answer": "It includes your topic, answer style, any situation you entered, and the drawn card names with their reviewed upright meanings. It asks the AI tool not to invent unseen artwork or fixed positions."
+      "answer": "It includes your topic, any situation you entered, and the drawn card names with their reviewed upright meanings. It asks the AI tool not to invent unseen artwork or fixed positions."
     }
   ],
   "ctaHeading": "Explore your relationship with three cards",
-  "ctaBody": "Start with three cards. Use six only if three are not enough to explore your question. Choose the answer style before drawing.",
+  "ctaBody": "Start with three cards. Use six only if three are not enough to explore your question.",
   "ctaButton": "Start with three cards",
   "deepCtaButton": "Draw six cards",
   "privacyNote": "No account required. Keep names and identifying details out of optional context.",

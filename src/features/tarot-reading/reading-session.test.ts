@@ -26,8 +26,8 @@ describe("reading session reducer", () => {
       questionId: "pace-of-closeness",
     });
     const unchanged = readingSessionReducer(setup, {
-      type: "SET_DRAFT_STYLE",
-      styleId: "relational",
+      type: "SET_DRAFT_SPREAD",
+      spreadId: "deep",
     });
     const topicChanged = readingSessionReducer(unchanged, {
       type: "SET_DRAFT_TOPIC",
@@ -92,7 +92,6 @@ describe("reading session reducer", () => {
       { type: "ENTER_EDIT" },
       { type: "SET_DRAFT_TOPIC", topicId: "career-direction" },
       { type: "SET_DRAFT_SPREAD", spreadId: "deep" },
-      { type: "SET_DRAFT_STYLE", styleId: "practical" },
       {
         type: "SET_DRAFT_PRIVATE_CONTEXT",
         privateContext: "Next draw only",
@@ -109,7 +108,7 @@ describe("reading session reducer", () => {
     expect(editing.draft).toEqual({
       topicId: "career-direction",
       spreadId: "deep",
-      styleId: "practical",
+      styleId: "balanced",
       privateContext: "Next draw only",
     });
   });
@@ -211,7 +210,6 @@ describe("reading session reducer", () => {
       { type: "ENTER_EDIT" },
       { type: "SET_DRAFT_TOPIC", topicId: "reunion" },
       { type: "SET_DRAFT_SPREAD", spreadId: "deep" },
-      { type: "SET_DRAFT_STYLE", styleId: "direct" },
       {
         type: "SET_DRAFT_PRIVATE_CONTEXT",
         privateContext: "Committed context",
@@ -228,40 +226,16 @@ describe("reading session reducer", () => {
         inputs: {
           topicId: "reunion",
           spreadId: "deep",
-          styleId: "direct",
+          styleId: "balanced",
           privateContext: "Committed context",
         },
         cards: secondCards,
-        drawStyleId: "direct",
+        drawStyleId: "balanced",
         cardInstanceId: 2,
         shareChangeId: 2,
         promptChangeId: 2,
       },
     });
-  });
-
-  it("changes current style while preserving the draw snapshot identity", () => {
-    const result = createResult();
-    const changed = readingSessionReducer(result, {
-      type: "SET_CURRENT_STYLE",
-      styleId: "direct",
-    });
-
-    expect(changed.mode).toBe("result");
-    if (changed.mode !== "result" || result.mode !== "result") {
-      throw new Error("Expected a current result");
-    }
-
-    expect(changed.current.inputs.styleId).toBe("direct");
-    expect(changed.current.drawStyleId).toBe("balanced");
-    expect(changed.current.cards).toBe(result.current.cards);
-    expect(changed.current.cardInstanceId).toBe(result.current.cardInstanceId);
-    expect(changed.current.shareChangeId).toBe(
-      result.current.shareChangeId + 1,
-    );
-    expect(changed.current.promptChangeId).toBe(
-      result.current.promptChangeId + 1,
-    );
   });
 
   it("changes current context with a prompt-only change id", () => {
@@ -298,7 +272,6 @@ describe("reading session reducer", () => {
       },
     ],
     [{ type: "SET_DRAFT_SPREAD", spreadId: "quick" }],
-    [{ type: "SET_DRAFT_STYLE", styleId: "balanced" }],
     [
       {
         type: "SET_DRAFT_PRIVATE_CONTEXT",
@@ -319,7 +292,6 @@ describe("reading session reducer", () => {
   );
 
   it.each([
-    [{ type: "SET_CURRENT_STYLE", styleId: "balanced" }],
     [
       {
         type: "SET_CURRENT_PRIVATE_CONTEXT",
@@ -343,8 +315,8 @@ describe("reading session reducer", () => {
     expect(readingSessionReducer(setup, { type: "ENTER_EDIT" })).toBe(setup);
     expect(
       readingSessionReducer(setup, {
-        type: "SET_CURRENT_STYLE",
-        styleId: "direct",
+        type: "SET_CURRENT_PRIVATE_CONTEXT",
+        privateContext: "Result only",
       }),
     ).toBe(setup);
     expect(

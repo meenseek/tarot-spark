@@ -43,7 +43,7 @@
     "career-manager-expectations": {
       "title": "What might my manager expect?",
       "summary": "Separate stated responsibilities from expectations I may be assuming.",
-      "focus": "What might my manager expect?",
+      "focus": "What might my manager expect?\nRead what your manager might expect you to do. In an interpretation about taking another perspective or revisiting a problem, make clear who would take that action.",
       "ctaLabel": "Read their expectations"
     },
     "career-stay-or-prepare": {
@@ -79,7 +79,7 @@
     "career-growth-experience": {
       "title": "What experience do I need next?",
       "summary": "Find the next experience that builds on what you do well.",
-      "focus": "What experience do I need next?",
+      "focus": "What experience do I need next?\nAnswer with the experience you need next. If the question gives no indication of a new role or job move, leave those decisions open.",
       "ctaLabel": "Find the next experience"
     },
     "career-role-fit": {

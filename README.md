@@ -1,7 +1,7 @@
 # tarot-spark
 
 Free tarot card drawing and AI prompt generator built with Next.js. Users can
-choose a quick or deep spread, select a reading style, and optionally add
+choose a quick or deep spread and optionally add
 browser-only situation context before copying the generated prompt.
 
 ## Development

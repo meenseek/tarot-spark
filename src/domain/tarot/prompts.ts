@@ -124,7 +124,6 @@ export function buildPrompt(
       answerTargetInstruction: answerTarget.instruction,
       readingFocusBlock,
       readingStyleInstruction: readingStyle.instruction,
-      readingStyleLabel: readingStyle.label,
       spreadLabel: spread.promptLabel,
       topicSafetyBlock,
       topicLabel: topic.label,

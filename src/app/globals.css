@@ -169,18 +169,8 @@ body {
     max-width: 28rem;
   }
 
-  .ts-reading-preferences,
   .ts-question-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ts-reading-preferences {
-    align-items: start;
-    gap: 1rem;
-  }
-
-  .ts-reading-preferences > p {
-    grid-column: 1 / -1;
   }
 }
 

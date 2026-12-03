@@ -391,15 +391,9 @@ describe("visual design system contract", () => {
         imports: ["Checkbox"],
         rejectedNativeTags: ["<input"],
       },
-      "src/features/tarot-reading/components/CurrentReadingStyle.tsx": {
+      "src/features/tarot-reading/components/ReadingPreferences.tsx": {
         announceErrorCount: 1,
         cardAppearanceCount: 1,
-        imports: ["Radio", "RadioGroup"],
-        rejectedNativeTags: ["<input", "<textarea"],
-      },
-      "src/features/tarot-reading/components/ReadingPreferences.tsx": {
-        announceErrorCount: 2,
-        cardAppearanceCount: 2,
         imports: ["Radio", "RadioGroup"],
         rejectedNativeTags: ["<input"],
       },

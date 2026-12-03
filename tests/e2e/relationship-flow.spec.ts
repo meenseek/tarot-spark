@@ -23,13 +23,13 @@ test("keeps an English guide campaign through the first completed reading", asyn
   const settings = page.getByTestId("reading-preferences");
   await expect(settings).not.toHaveAttribute("open", "");
   await expect(settings.locator(":scope > summary")).toContainText(
-    /Quick 3-card.*Relationship focus/,
+    /Card count.*Quick 3-card/,
   );
   await expect(page).toHaveURL((url) => {
     return (
       url.pathname === "/" &&
       url.searchParams.get("topic") === "relationship-flow" &&
-      url.searchParams.get("style") === "relational" &&
+      !url.searchParams.has("style") &&
       url.searchParams.get("source") === "threads" &&
       url.searchParams.get("campaign") === "topic-guide"
     );

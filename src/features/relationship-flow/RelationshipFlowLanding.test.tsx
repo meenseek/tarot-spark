@@ -29,12 +29,12 @@ describe("RelationshipFlowLanding", () => {
       screen.getByRole("link", {
         name: "Draw three cards",
       }),
-    ).toHaveAttribute("href", "/?topic=relationship-flow&style=relational");
+    ).toHaveAttribute("href", "/?topic=relationship-flow");
     expect(
       screen.getByRole("link", {
         name: "Start with three cards",
       }),
-    ).toHaveAttribute("href", "/?topic=relationship-flow&style=relational");
+    ).toHaveAttribute("href", "/?topic=relationship-flow");
     expect(
       screen.getByRole("heading", {
         name: /justice \+ queen of swords \+ six of pentacles/i,
@@ -59,10 +59,7 @@ describe("RelationshipFlowLanding", () => {
     ]);
     expect(
       screen.getByRole("link", { name: "Draw six cards" }),
-    ).toHaveAttribute(
-      "href",
-      "/?topic=relationship-flow&spread=deep&style=relational",
-    );
+    ).toHaveAttribute("href", "/?topic=relationship-flow&spread=deep");
     expect(
       screen.getByText(
         /Optional context is excluded from reading URLs and analytics.*instant reading with the OpenAI notice/i,
@@ -93,7 +90,7 @@ describe("RelationshipFlowLanding", () => {
       screen.getByRole("link", {
         name: "세 장으로 시작하기",
       }),
-    ).toHaveAttribute("href", "/ko?topic=relationship-flow&style=relational");
+    ).toHaveAttribute("href", "/ko?topic=relationship-flow");
   });
 
   it("preserves only a typed attribution pair through locale and generator links", () => {
@@ -114,7 +111,7 @@ describe("RelationshipFlowLanding", () => {
       }),
     ).toHaveAttribute(
       "href",
-      "/ko?topic=relationship-flow&style=relational&source=naver&campaign=topic-guide",
+      "/ko?topic=relationship-flow&source=naver&campaign=topic-guide",
     );
   });
 });

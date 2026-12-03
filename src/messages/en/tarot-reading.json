@@ -7,10 +7,8 @@
   "brand": "tarot-spark",
   "heading": "Draw your cards.",
   "intro": "Copy your card prompt and ask your AI.",
-  "personalizationHeading": "Card and answer settings",
-  "personalizationIntro": "Read feelings as possibilities, not facts.",
+  "personalizationHeading": "Card count",
   "spreadSelectorLabel": "Number of cards",
-  "readingStyleSelectorLabel": "Answer style",
   "contextLabel": "Add your situation",
   "contextInputLabel": "Your situation or question",
   "contextOptional": "Optional",
@@ -93,7 +91,7 @@
   "shareBlockedAction": "Sharing did not work. Select the privacy-safe link below and copy it manually.",
   "manualShareUrlLabel": "Share URL",
   "emptyHeading": "Ready to draw?",
-  "emptyBody": "Choose a topic and draw now. You can also change the context, card count, or answer style.",
+  "emptyBody": "Choose a topic and draw now. You can also change the context or card count.",
   "moneyDisclaimer": "Money readings are for self-reflection, not financial advice. Check actual costs and terms before deciding.",
   "disclaimer": "Tarot content is for entertainment and self-reflection only. It is not medical, legal, financial, investment, or mental-health advice.",
   "languageSwitchLabel": "Choose language",
@@ -102,8 +100,5 @@
   "shareTitle": "tarot-spark reading",
   "shareText": "{topicLabel} tarot prompt: {cardNames}",
   "placeholderCardName": "Ready",
-  "editLocaleNotice": "Changing language cancels these edits and returns to your previous result.",
-  "customizeReadingStyle": "Change the tone for these cards",
-  "customizeReadingStyleIntro": "Keep the cards and change the tone. This also updates the prompt; copy it again to use the new tone.",
-  "styleResetNotice": "Changing the tone clears the current instant reading. Request another reading to use the new tone."
+  "editLocaleNotice": "Changing language cancels these edits and returns to your previous result."
 }
