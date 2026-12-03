@@ -67,6 +67,22 @@ independent code/document review, then verify the actual deployed source and a
 minimal live reading. Stop activation or disable the flag if a technical control
 fails. The ordinary evaluation criteria below remain unchanged for future work.
 
+## December 3 publication decision
+
+On 2026-12-03, the owner directed production publication after being informed
+of the remaining factual wording issue and asked to stop model evaluation.
+This decision applies to the reading code in patch SHA-256
+`7dd366402855c029d7b9ea6f08802d1e0dc1e5e509c5f7a590ca8ee271e3d301`
+against `c1b98e94cfe2924f77080f5a7bba470cff6d8397`, within the current
+relationship and career scope.
+
+All 102 first responses were displayable, and 98 of the 100 baseline cases
+met the usable score threshold. The independent evaluation remains **FAIL**.
+One workplace response presented unreported initiative as a fact. This decision
+waives the passing model-evaluation requirement for this candidate. All other
+activation and deployment checks apply, including provider and privacy controls,
+scope, rate rules, origin protection, prompt-copy fallback, and feature shutdown.
+
 ## Reading-depth experiment and UI-only release
 
 The later 2026-11-11 reading-depth experiment does not inherit the publication
@@ -577,9 +593,9 @@ evaluation or the human review required for future `self` expansion.
 ## Activation Gate
 
 Keep `TAROT_INSTANT_READING_ENABLED=false` until the current candidate passes
-the following checks. The dated
-[owner-directed publication](#owner-directed-publication) exception applies to
-the historical candidate named there.
+the following checks. The [November 11 publication decision](#owner-directed-publication)
+and [December 3 publication decision](#december-3-publication-decision) each
+apply only to their named candidate.
 
 - the provider gate and fixed review matrix pass;
 - the current candidate's two AI reviews, required conflict resolution and

@@ -21,7 +21,6 @@ import {
   getDefaultSpread,
   getDefaultTopic,
   getAnswerTarget,
-  getReadingStyle,
   getReadingTaxonomy,
   getSpread,
   getTopic,
@@ -58,7 +57,6 @@ import { CardOverview } from "./components/CardOverview";
 import { CardSpread } from "./components/CardSpread";
 import { SituationContextInput } from "./components/SituationContextInput";
 import { CurrentPromptCustomization } from "./components/CurrentPromptCustomization";
-import { CurrentReadingStyle } from "./components/CurrentReadingStyle";
 import type { InstantReadingStatus } from "./components/InstantReadingPanel";
 import { LanguageSwitch } from "./components/LanguageSwitch";
 import { ReadingPreferences } from "./components/ReadingPreferences";
@@ -176,7 +174,7 @@ export function TarotExperienceClient({
       const inputs = {
         topicId: seedReadingState?.topicId ?? defaultTopic.id,
         spreadId: seedReadingState?.spreadId ?? defaultSpread.id,
-        styleId: seedReadingState?.styleId ?? defaultReadingStyle.id,
+        styleId: defaultReadingStyle.id,
         privateContext: "",
         ...(seedReadingState?.questionId
           ? { questionId: seedReadingState.questionId }
@@ -294,9 +292,6 @@ export function TarotExperienceClient({
     : undefined;
   const currentSpread = currentResult
     ? getSpread(tarotData.spreads, currentResult.inputs.spreadId)
-    : undefined;
-  const currentReadingStyle = currentResult
-    ? getReadingStyle(tarotData.readingStyles, currentResult.inputs.styleId)
     : undefined;
   const instagramImageStatus =
     currentResult &&
@@ -587,7 +582,7 @@ export function TarotExperienceClient({
 
   const prompt = useMemo(
     () =>
-      currentResult && currentTopic && currentSpread && currentReadingStyle
+      currentResult && currentTopic && currentSpread
         ? buildPrompt(
             {
               answerTarget: getAnswerTarget(
@@ -596,7 +591,7 @@ export function TarotExperienceClient({
                   currentTopic.taxonomy.defaultAnswerTargetId,
               ),
               cards,
-              readingStyle: currentReadingStyle,
+              readingStyle: defaultReadingStyle,
               ...(currentQuestion
                 ? {
                     questionFocus: currentQuestion.focus,
@@ -613,7 +608,7 @@ export function TarotExperienceClient({
         : "",
     [
       cards,
-      currentReadingStyle,
+      defaultReadingStyle,
       currentQuestion,
       currentResult,
       currentSpread,
@@ -781,49 +776,6 @@ export function TarotExperienceClient({
         ),
       );
     }
-  }
-
-  function chooseDraftReadingStyle(styleId: ReadingStyleId) {
-    if (session.mode === "result" || formInputs.styleId === styleId) {
-      return;
-    }
-
-    dispatchSession({ type: "SET_DRAFT_STYLE", styleId });
-    if (session.mode === "setup") {
-      replaceBrowserUrl(
-        getBrowserReadingUrl(
-          formInputs.topicId,
-          formInputs.spreadId,
-          styleId,
-          styleId,
-          [],
-          formInputs.questionId,
-          readingAttribution,
-        ),
-      );
-    }
-  }
-
-  function chooseCurrentReadingStyle(styleId: ReadingStyleId) {
-    if (!currentResult || currentResult.inputs.styleId === styleId) {
-      return;
-    }
-
-    resetInstantReading();
-    dispatchSession({ type: "SET_CURRENT_STYLE", styleId });
-    setCopyState("idle");
-    setShareFeedback(undefined);
-    replaceBrowserUrl(
-      getBrowserReadingUrl(
-        currentResult.inputs.topicId,
-        currentResult.inputs.spreadId,
-        styleId,
-        currentResult.drawStyleId,
-        currentResult.cards,
-        currentResult.inputs.questionId,
-        readingAttribution,
-      ),
-    );
   }
 
   function changeDraftUserContext(value: string) {
@@ -1442,17 +1394,6 @@ export function TarotExperienceClient({
             />
           ) : undefined
         }
-        readingStyleCustomization={
-          viewMode === "generator" && session.mode === "result" ? (
-            <CurrentReadingStyle
-              copy={copy}
-              instantReadingAvailable={formInstantReadingAvailable}
-              onStyleChange={chooseCurrentReadingStyle}
-              readingStyles={tarotData.readingStyles}
-              selectedStyleId={currentResult?.inputs.styleId ?? "balanced"}
-            />
-          ) : undefined
-        }
         hasKakaoShare={hasKakaoShare}
         hasNativeShare={hasNativeShare}
         hasUserContext={Boolean(
@@ -1644,10 +1585,7 @@ export function TarotExperienceClient({
       <ReadingPreferences
         copy={copy}
         onSpreadChange={chooseSpread}
-        onStyleChange={chooseDraftReadingStyle}
-        readingStyles={tarotData.readingStyles}
         selectedSpreadId={formInputs.spreadId}
-        selectedStyleId={formInputs.styleId}
         spreads={tarotData.spreads}
       />
 
@@ -1669,8 +1607,7 @@ export function TarotExperienceClient({
       {session.mode === "result" &&
       currentResult &&
       currentTopic &&
-      currentSpread &&
-      currentReadingStyle ? (
+      currentSpread ? (
         <div className="grid gap-4" data-testid="reading-result-observer">
           <div className="grid gap-1">
             <h2
@@ -1698,8 +1635,7 @@ export function TarotExperienceClient({
               {currentQuestion?.summary ?? currentTopic.resultFrame}
             </p>
             <p className="text-xs leading-5 text-ts-muted">
-              {copy.currentReadingSettings}: {currentSpread.label} ·{" "}
-              {currentReadingStyle.label}
+              {copy.currentReadingSettings}: {currentSpread.label}
             </p>
           </div>
 
@@ -1774,25 +1710,21 @@ export function TarotExperienceClient({
             <p className="max-w-2xl text-base leading-7 text-ts-muted">
               {copy.sharedReading.intro}
             </p>
-            {currentResult &&
-              currentTopic &&
-              currentSpread &&
-              currentReadingStyle && (
-                <div className="grid gap-1 text-sm leading-6">
-                  <p className="font-semibold text-ts-action">
-                    {currentTopic.label}
+            {currentResult && currentTopic && currentSpread && (
+              <div className="grid gap-1 text-sm leading-6">
+                <p className="font-semibold text-ts-action">
+                  {currentTopic.label}
+                </p>
+                {currentQuestion ? (
+                  <p className="font-medium text-ts-ink">
+                    {copy.selectedQuestionLabel}: {currentQuestion.title}
                   </p>
-                  {currentQuestion ? (
-                    <p className="font-medium text-ts-ink">
-                      {copy.selectedQuestionLabel}: {currentQuestion.title}
-                    </p>
-                  ) : null}
-                  <p className="text-ts-muted">
-                    {copy.currentReadingSettings}: {currentSpread.label} ·{" "}
-                    {currentReadingStyle.label}
-                  </p>
-                </div>
-              )}
+                ) : null}
+                <p className="text-ts-muted">
+                  {copy.currentReadingSettings}: {currentSpread.label}
+                </p>
+              </div>
+            )}
           </div>
 
           <section

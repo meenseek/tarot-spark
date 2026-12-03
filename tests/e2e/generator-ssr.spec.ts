@@ -11,6 +11,7 @@ test("renders a restored result without JavaScript", async ({ page }) => {
   await expect(page.getByText("The Magician").first()).toBeVisible();
   await expect(page.getByText("The High Priestess").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy prompt" })).toBeVisible();
+  await expect(page.getByTestId("current-reading-style")).toHaveCount(0);
 });
 
 test("renders a localized cardless preset without JavaScript", async ({
@@ -26,13 +27,11 @@ test("renders a localized cardless preset without JavaScript", async ({
   await expect(page.locator('input[name="tarot-spread"]:checked')).toHaveValue(
     "deep",
   );
-  await expect(page.locator('input[name="reading-style"]:checked')).toHaveValue(
-    "direct",
-  );
+  await expect(page.locator('input[name="reading-style"]')).toHaveCount(0);
   const settings = page.getByTestId("reading-preferences");
   await expect(settings).not.toHaveAttribute("open", "");
   await expect(settings.locator(":scope > summary")).toContainText(
-    /카드·답변 설정.*심화 6장.*솔직하고 분명하게/,
+    /카드 장수.*심화 6장/,
   );
   await expect(
     page.getByRole("textbox", {

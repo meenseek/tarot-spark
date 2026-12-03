@@ -47,10 +47,8 @@ describe("generator route server state", () => {
       )?.value,
     ).toBe("deep");
     expect(
-      presetDocument.querySelector<HTMLInputElement>(
-        'input[name="reading-style"]:checked',
-      )?.value,
-    ).toBe("direct");
+      presetDocument.querySelector('input[name="reading-style"]'),
+    ).toBeNull();
 
     const invalidReadingPage = await GeneratorRoute({
       locale: "en",

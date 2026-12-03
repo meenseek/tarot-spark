@@ -143,16 +143,12 @@ describe("Home", () => {
     ).toBeTruthy();
     const settings = screen.getByTestId("reading-preferences");
     expect(settings).not.toHaveAttribute("open");
-    expect(settings.querySelector("summary")).toHaveTextContent(
-      "Card and answer settings",
-    );
-    expect(settings.querySelector("summary")).toHaveTextContent(
-      /Quick 3-card.*Balanced/,
-    );
+    expect(settings.querySelector("summary")).toHaveTextContent("Card count");
+    expect(settings.querySelector("summary")).toHaveTextContent(/Quick 3-card/);
     settings.setAttribute("open", "");
     expect(screen.getByRole("radio", { name: "Quick 3-card" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Deep 6-card" })).toBeVisible();
-    expect(screen.getByRole("radio", { name: "Balanced" })).toBeChecked();
+    expect(within(settings).getAllByRole("radio")).toHaveLength(2);
     expect(
       screen.getByLabelText("Your situation or question (Optional)"),
     ).toBeVisible();
@@ -1051,9 +1047,7 @@ describe("Home", () => {
       expect(drawStatus).toHaveTextContent("3 cards drawn.");
     });
 
-    fireEvent.click(screen.getByText("Change the tone for these cards"));
-    fireEvent.click(screen.getByRole("radio", { name: /Direct/ }));
-
+    expect(screen.queryByTestId("current-reading-style")).toBeNull();
     expect(screen.getByTestId("reading-card-0")).toBe(firstDrawCard);
     expect(firstDrawCard).toHaveAttribute("data-reveal-sequence", "1");
     expect(drawStatus).toHaveTextContent("3 cards drawn.");
@@ -1212,7 +1206,7 @@ describe("Home", () => {
     );
   });
 
-  it("customizes the current prompt without rewriting draw provenance", async () => {
+  it("keeps the same cards and share URL when editing the private prompt", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -1242,18 +1236,18 @@ describe("Home", () => {
       expect(screen.getByRole("button", { name: "URL copied" })).toBeVisible();
     });
 
-    fireEvent.click(screen.getByText("Change the tone for these cards"));
-    fireEvent.click(screen.getByRole("radio", { name: /Direct/ }));
+    const previousUrl = window.location.href;
+    openCopyContext();
+    fireEvent.change(
+      screen.getByRole("textbox", { name: /Your situation or question/ }),
+      {
+        target: { value: "A private question" },
+      },
+    );
 
     expect(screen.getByTestId("reading-card-0")).toBe(firstCard);
-    expect(new URL(window.location.href).searchParams.get("style")).toBe(
-      "direct",
-    );
-    expect(new URL(window.location.href).searchParams.get("drawStyle")).toBe(
-      "balanced",
-    );
-    expect(screen.getByRole("button", { name: "Copy URL" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "URL copied" })).toBeNull();
+    expect(window.location.href).toBe(previousUrl);
+    expect(screen.getByRole("button", { name: "URL copied" })).toBeVisible();
   });
 
   it("keeps stale prompt-copy analytics but ignores stale UI completion", async () => {
@@ -1278,8 +1272,13 @@ describe("Home", () => {
       announceAnalyticsReady();
       renderDrawnReading();
       fireEvent.click(screen.getByRole("button", { name: "Copy prompt" }));
-      fireEvent.click(screen.getByText("Change the tone for these cards"));
-      fireEvent.click(screen.getByRole("radio", { name: /Direct/ }));
+      openCopyContext();
+      fireEvent.change(
+        screen.getByRole("textbox", { name: /Your situation or question/ }),
+        {
+          target: { value: "A changed private question" },
+        },
+      );
 
       await act(async () => {
         resolveClipboard?.();
@@ -1546,7 +1545,7 @@ describe("Home", () => {
     ).toBeTruthy();
     expect(screen.getByRole("link", { name: "한국어" })).toHaveAttribute(
       "href",
-      "/ko/share?topic=relationship-flow&style=relational&cards=the-fool%2Cthe-lovers%2Cthe-star&source=instagram&campaign=vertical-slice",
+      "/ko/share?topic=relationship-flow&drawStyle=relational&cards=the-fool%2Cthe-lovers%2Cthe-star&source=instagram&campaign=vertical-slice",
     );
 
     await waitFor(() => {
@@ -1594,7 +1593,7 @@ describe("Home", () => {
             card_count: 3,
             draw_style_id: "relational",
             spread_id: "quick",
-            style_id: "relational",
+            style_id: "balanced",
             source: "instagram",
             campaign: "vertical-slice",
           },
@@ -1621,15 +1620,13 @@ describe("Home", () => {
     }
   });
 
-  it("builds a contextual direct six-card prompt without exposing context", () => {
+  it("builds a contextual six-card prompt without exposing context", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     render(<Home />);
 
     screen.getByTestId("reading-preferences").setAttribute("open", "");
     fireEvent.click(screen.getByRole("radio", { name: "Deep 6-card" }));
     expect(screen.getByRole("radio", { name: /Deep 6-card/ })).toBeChecked();
-    fireEvent.click(screen.getByRole("radio", { name: "Direct" }));
-    expect(screen.getByRole("radio", { name: /Direct/ })).toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: /Draw \d cards/ }));
     openCopyContext();
     fireEvent.change(
@@ -1650,7 +1647,7 @@ describe("Home", () => {
       "Generated prompt",
     ) as HTMLTextAreaElement;
     expect(prompt.value).toContain("Drawn cards (6-card reading)");
-    expect(prompt.value).toContain("Tone: Direct");
+    expect(prompt.value).not.toContain("Tone:");
     expect(prompt.value).toContain(
       '"My relationship with my manager is exhausting. Should I stay at this company?"',
     );
@@ -1660,7 +1657,7 @@ describe("Home", () => {
 
     const url = new URL(window.location.href);
     expect(url.searchParams.get("spread")).toBe("deep");
-    expect(url.searchParams.get("style")).toBe("direct");
+    expect(url.searchParams.has("style")).toBe(false);
     expect(url.searchParams.get("cards")?.split(",")).toHaveLength(6);
     expect(url.search).not.toContain("manager");
     expect(url.search).not.toContain("context");
@@ -2471,11 +2468,11 @@ describe("Home", () => {
     await waitFor(() => expect(instagramButton).toBeDisabled());
     const signal = fetchMock.mock.calls[0]?.[1]?.signal;
 
-    fireEvent.click(screen.getByText("Change the tone for these cards"));
-    fireEvent.click(screen.getByRole("radio", { name: /Direct/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Draw again with the same settings" }),
+    );
 
     await waitFor(() => expect(signal?.aborted).toBe(true));
-    expect(instagramButton).toBeEnabled();
     expect(screen.queryByTestId("share-status")).toBeNull();
   });
 

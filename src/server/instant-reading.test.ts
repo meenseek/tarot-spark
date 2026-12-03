@@ -68,6 +68,24 @@ describe("OpenAI instant reading adapter", () => {
     },
   );
 
+  it("routes a written relationship question to the reading regardless of an old tone", () => {
+    const written = { ...request, userQuestion: "두 사람은 잘 지내고 있나요?" };
+    const body = buildOpenAIInstantReadingBody(tarotData, written);
+    const fromLegacyTone = buildOpenAIInstantReadingBody(tarotData, {
+      ...written,
+      styleId: "direct",
+    });
+
+    expect(fromLegacyTone).toEqual(body);
+    expect(body.instructions).toContain("a symbolic reading of their dynamic");
+    expect(body.instructions).toContain(
+      "without guessing their actual relationship status",
+    );
+    expect(
+      body.instructions.indexOf("whether a couple is getting along"),
+    ).toBeLessThan(body.instructions.indexOf("verify a real count"));
+  });
+
   it("builds one fixed, bounded request without private or card identifiers", async () => {
     const fetchImpl = vi
       .fn<typeof fetch>()
@@ -117,6 +135,9 @@ describe("OpenAI instant reading adapter", () => {
     );
     expect(body.instructions).toContain(
       "describe possible tradeoffs without asserting those conditions",
+    );
+    expect(body.instructions).toContain(
+      "Treat facts missing from the request as unknown, including whether a past event happened or a person changed their behavior.",
     );
     expect(body).not.toHaveProperty("text");
     expect(body.instructions).not.toContain("[전체 흐름]");
@@ -182,6 +203,12 @@ describe("OpenAI instant reading adapter", () => {
     expect(urgentGuidance).toBeLessThan(readingGuidance);
     expect(body.instructions).toContain("what was only imagined or proposed");
     expect(body.instructions).toContain(
+      "For a real past event, keep its actions, timing, words, and reactions exactly as reported.",
+    );
+    expect(body.instructions).toContain(
+      "Leave the timing, speed, and order of a reported action open when the user gives none.",
+    );
+    expect(body.instructions).toContain(
       "First-person forms such as 제가, 저는, 내가, 나는, 제 and 내 refer to the person asking",
     );
     expect(body.instructions).toContain(
@@ -201,14 +228,23 @@ describe("OpenAI instant reading adapter", () => {
     expect(body.store).toBe(false);
   });
 
-  it("allows a brief local emergency reply to a written question", async () => {
+  it("returns a brief local emergency reply as plain text", async () => {
     vi.stubEnv("TAROT_INSTANT_READING_ENABLED", "true");
     vi.stubEnv("TAROT_INSTANT_READING_QUESTION_ENABLED", "true");
     const text =
       "지금은 안전한 쪽으로 움직일 수 있다면 이동하고 가까운 사람이나 지역 긴급 서비스에 바로 도움을 요청해 주세요.";
     const fetchImpl = vi
       .fn<typeof fetch>()
-      .mockResolvedValue(Response.json(createProviderPayload(text)));
+      .mockResolvedValue(
+        Response.json(
+          createProviderPayload(
+            text.replace(
+              "바로 도움을 요청해 주세요.",
+              "**바로 도움을 요청해 주세요.**",
+            ),
+          ),
+        ),
+      );
 
     try {
       await expect(
@@ -268,6 +304,27 @@ describe("OpenAI instant reading adapter", () => {
           fetchImpl,
           providerConfig,
         }),
+      ).rejects.toBeInstanceOf(InstantReadingResponseError);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("rejects a structured written reply wrapped in bold markers", async () => {
+    vi.stubEnv("TAROT_INSTANT_READING_ENABLED", "true");
+    vi.stubEnv("TAROT_INSTANT_READING_QUESTION_ENABLED", "true");
+    const text = `**${JSON.stringify(["두 사람의 관계는 확인할 수 없어요."])}**`;
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json(createProviderPayload(text)));
+
+    try {
+      await expect(
+        requestInstantReading(
+          tarotData,
+          { ...request, userQuestion: "두 사람은 지금 사귀나요?" },
+          { fetchImpl, providerConfig },
+        ),
       ).rejects.toBeInstanceOf(InstantReadingResponseError);
     } finally {
       vi.unstubAllEnvs();
@@ -362,6 +419,21 @@ describe("OpenAI instant reading adapter", () => {
       expect(prompt).not.toContain("Develop one emotional story");
       expect(prompt).not.toContain("what they want, feel or hesitate to do");
     }
+  });
+
+  it("asks for evidence of changed behavior without assuming what happened", () => {
+    const question = getPublicQuestionCatalog("ko").questions.find(
+      ({ id }) => id === "evidence-of-change",
+    )!;
+    const prompt = buildInstantReadingPrompt(tarotData, {
+      ...request,
+      topicId: question.topicId,
+      questionId: question.id,
+    });
+    expect(prompt).toContain(
+      "지금 주어진 내용만으로는 행동이 달라졌는지 확인하기 어려워요",
+    );
+    expect(prompt).toContain("달라진 모습을 알아볼 수 있는 행동을 이어 읽고");
   });
 
   it("limits profile instruction edits to matching API requests", () => {
