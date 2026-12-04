@@ -22,6 +22,7 @@ import {
   shareSourceIds,
 } from "@/features/tarot-reading/reading-state";
 import { isLocale } from "@/i18n/config";
+import { sendGoogleTag } from "@/integrations/google-tag";
 
 type AnalyticsPayload = Record<string, string | number | boolean>;
 const analyticsEventPayloadKeys = {
@@ -92,36 +93,6 @@ const shareOutcomes = [
   "failed",
 ] as const;
 
-type GtagArguments =
-  | [command: "js", startedAt: Date]
-  | [command: "set", settings: Record<string, string>]
-  | [
-      command: "config",
-      targetId: string,
-      config?: Record<string, string | boolean>,
-    ]
-  | [
-      command: "consent",
-      action: "update",
-      settings: Partial<
-        Record<
-          | "ad_personalization"
-          | "ad_storage"
-          | "ad_user_data"
-          | "analytics_storage",
-          "denied" | "granted"
-        >
-      >,
-    ]
-  | [command: "event", eventName: string, eventParams?: AnalyticsPayload];
-
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: GtagArguments) => void;
-  }
-}
-
 type GoogleAnalyticsEventsProps = {
   readonly measurementId: string;
 };
@@ -149,12 +120,15 @@ export function GoogleAnalyticsEvents({
       page_title: document.title,
       page_referrer: "",
     };
-    if (!previousPage.current) sendGtag("js", new Date());
+    if (!previousPage.current) sendGoogleTag("js", new Date());
     if (previousPage.current?.measurementId !== measurementId) {
-      sendGtag("config", measurementId, { ...page, send_page_view: false });
+      sendGoogleTag("config", measurementId, {
+        ...page,
+        send_page_view: false,
+      });
     }
-    sendGtag("set", page);
-    sendGtag("event", "page_view", { ...page, send_to: measurementId });
+    sendGoogleTag("set", page);
+    sendGoogleTag("event", "page_view", { ...page, send_to: measurementId });
     previousPage.current = { measurementId, url };
   }, [measurementId, pathname]);
 
@@ -170,7 +144,7 @@ export function GoogleAnalyticsEvents({
         window.location.pathname,
         window.location.href,
       );
-      sendGtag("event", detail.name, {
+      sendGoogleTag("event", detail.name, {
         ...detail.payload,
         page_location: pageUrl.toString(),
         page_path: `${pageUrl.pathname}${pageUrl.search}`,
@@ -216,19 +190,6 @@ function getAnalyticsPageUrl(pathname: string, href: string) {
   }
 
   return pageUrl;
-}
-
-function sendGtag(...args: GtagArguments) {
-  window.dataLayer = window.dataLayer ?? [];
-  window.gtag =
-    window.gtag ??
-    function () {
-      // The Google tag consumes Arguments entries rather than arrays.
-      // eslint-disable-next-line prefer-rest-params
-      window.dataLayer?.push(arguments);
-    };
-
-  window.gtag(...args);
 }
 
 function getAnalyticsEventDetail(event: Event) {
