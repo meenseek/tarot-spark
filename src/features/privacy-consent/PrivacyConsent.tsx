@@ -10,6 +10,7 @@ import {
   PrivacySettingsProvider,
 } from "@/components/layout/PrivacySettingsControl";
 import { GoogleAdSenseScript } from "@/integrations/google-adsense/GoogleAdSenseScript";
+import { sendGoogleTag } from "@/integrations/google-tag";
 import { optionalServicesDocumentReloadEvent } from "./events";
 import type { PrivacyConsentCopy } from "./i18n";
 import { isAdvertisingEligiblePathname } from "./route-policy";
@@ -565,13 +566,7 @@ function updateGoogleConsentForOptOut(preferences: ConsentPreferences) {
     return false;
   }
 
-  window.dataLayer = window.dataLayer ?? [];
-  window.gtag =
-    window.gtag ??
-    ((...gtagArguments) => {
-      window.dataLayer?.push(gtagArguments);
-    });
-  window.gtag("consent", "update", update);
+  sendGoogleTag("consent", "update", update);
 
   return true;
 }

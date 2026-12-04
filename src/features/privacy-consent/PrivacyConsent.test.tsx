@@ -10,6 +10,7 @@ import {
 import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { sendGoogleTag } from "@/integrations/google-tag";
 import { PrivacyConsent } from "./PrivacyConsent";
 
 const navigationState = vi.hoisted(() => ({
@@ -39,6 +40,15 @@ const copy = {
   storageError:
     "We couldn't save your choices. Try again in this panel so they can be applied safely.",
 } as const;
+
+function consentCommands() {
+  const queue = window.dataLayer ?? [];
+  expect(queue.length).toBeGreaterThan(0);
+  for (const command of queue) {
+    expect(Object.prototype.toString.call(command)).toBe("[object Arguments]");
+  }
+  return queue.map((command) => Array.from(command as IArguments));
+}
 
 describe("PrivacyConsent", () => {
   afterEach(() => {
@@ -123,7 +133,7 @@ describe("PrivacyConsent", () => {
       await screen.findByRole("button", { name: "Privacy choices" }),
     ).toBeVisible();
     expect(getGoogleScripts()).toHaveLength(0);
-    expect(window.dataLayer).toContainEqual([
+    expect(consentCommands()).toContainEqual([
       "consent",
       "update",
       {
@@ -176,6 +186,24 @@ describe("PrivacyConsent", () => {
     expect(window.localStorage.getItem(getConsentStorageKey())).toBe(
       JSON.stringify({ analytics: true, advertising: false }),
     );
+    const queue = consentCommands();
+    expect(queue[0]?.slice(0, 2)).toEqual(["consent", "update"]);
+    expect(queue).toContainEqual(["event", "page_view", expect.any(Object)]);
+  });
+
+  it("keeps the receiver of an existing Google tag", () => {
+    const received = vi.fn();
+    const existingTag = function (this: Window, ...command: unknown[]) {
+      received(this, command);
+    };
+    window.gtag = existingTag;
+    sendGoogleTag("consent", "update", { analytics_storage: "denied" });
+    expect(window.gtag).toBe(existingTag);
+    expect(received).toHaveBeenCalledExactlyOnceWith(window, [
+      "consent",
+      "update",
+      { analytics_storage: "denied" },
+    ]);
   });
 
   it("opens full choices from footer settings and focuses the heading", async () => {
@@ -366,7 +394,7 @@ describe("PrivacyConsent", () => {
     expect(window.localStorage.getItem(getConsentStorageKey())).toContain(
       '"analytics":false',
     );
-    expect(window.dataLayer).toContainEqual([
+    expect(consentCommands()).toContainEqual([
       "consent",
       "update",
       {
