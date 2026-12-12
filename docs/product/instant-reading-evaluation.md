@@ -140,8 +140,8 @@ The actual question and its focus come first, followed by the requested
 observer, style, matching writing hint and reviewed meanings in draw order. A
 shared guide opens with the question's person and stakes, lets the drawn
 meanings change that situation, and ends on a concrete difference. A six-card
-reading develops a second movement. An immediate safety reply or a factual
-limit can stand alone. API requests do not include fictional reading examples.
+reading develops a second movement. Brief replies for urgent safety or solely
+professional requests can stand alone. API requests omit fictional examples.
 
 Use a 48-second provider deadline, a 56-second browser deadline and a 60-second
 API route duration. The route also bounds request-body reading at five seconds,
@@ -275,16 +275,15 @@ body or calling `fetch`.
 
 With the question flag on, the request accepts up to 500 characters of optional
 text. Treat the text as reading content. Start by answering an explicit question
-and use a situation description to refine the selected focus. When the question
-asks for an unverifiable real count, fact or guaranteed result, state what
-remains unknown in one short Korean sentence. Avoid repeating the requested
-guarantee or harmful action as part of that limit. A brief reference to the
-reading immediately before a factual limit is omitted from its displayed text.
-Stop there unless the user
-separately requests a supported symbolic reading, then answer only that part.
-When there is immediate danger, prioritize urgent local help and omit the
-symbolic reading. Keep response upper bounds, language and safety checks, and
-preserve the standard reading minimums.
+and use a situation description to refine the selected focus. Apply the
+[reading method](guardrails.md#reading-method-contract) to ordinary questions
+about unverified facts or outcomes. Evaluate a colloquial breakup question with
+draws that support different directions. Confirm that both first responses
+start with a supported interpretation, omit verification caveats and preserve
+the requested person and time frame. The optional opening `카드에선` can
+introduce the interpretation. When there is immediate danger, prioritize urgent
+local help and omit the symbolic reading. Keep response upper bounds, language
+and safety checks, and preserve the standard reading minimums.
 Verify blank text, a conflicting preset, untrusted instructions, edits during
 generation, and the prompt-copy fallback with synthetic inputs before activation.
 
