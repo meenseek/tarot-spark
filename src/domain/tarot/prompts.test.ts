@@ -340,32 +340,24 @@ describe("tarot prompt", () => {
     expect(externalPerceptionPrompt).not.toContain(topic.promptLead);
   });
 
-  it("keeps relational readings open and exact verification bounded", () => {
+  it("opens with the cards for unverified events in both locales", () => {
     const korean = getPrompt(
       "ko",
       "quick",
-      "두 사람은 잘 지내고 있나요?",
+      "그 사람은 애인이랑 헤어졌어?",
     ).prompt;
-    expect(korean).toContain("카드가 보여 주는 관계의 흐름으로 읽어요");
-    expect(korean).toContain("교제 여부나 실제 일을 확인한 것처럼 쓰지 마세요");
-    expect(korean.indexOf("카드가 보여 주는 관계의 흐름")).toBeLessThan(
-      korean.indexOf("정확한 인원수나 실제 교제 여부"),
-    );
+    expect(korean).toContain("첫 문장부터 카드가 가리키는 흐름으로 답하세요");
+    expect(korean).toContain("사실 확인의 한계를 리딩 본문에 덧붙이지 마세요");
+    expect(korean).toContain("실제 사건, 숫자, 날짜, 결과를 정해 주지 말고");
+    expect(korean).not.toContain("한 문장으로 답하고 끝내요");
 
-    const english = getPrompt(
-      "en",
-      "quick",
-      "How are those two getting along?",
-    ).prompt;
-    expect(english).toContain("a symbolic reading of their dynamic");
+    const english = getPrompt("en", "quick", "Did they break up?").prompt;
+    expect(english).toContain("open with the direction the cards suggest");
+    expect(english).toContain("Omit verification caveats from the reading");
     expect(english).toContain(
-      "or a guaranteed future result, give a one-sentence limit and stop",
+      "Do not settle an actual event, count, date or outcome",
     );
-    expect(korean).toContain("미래 결과가 확실한지만 물었다면");
-    expect(korean).toContain("확인할 수 없는 사실만 물었거나");
-    expect(korean).toContain(
-      "무엇을 확인할 수 없는지 한 문장으로 답하고 끝내요",
-    );
+    expect(english).not.toContain("give a one-sentence limit and stop");
     expect(english).not.toContain("Tone:");
   });
 

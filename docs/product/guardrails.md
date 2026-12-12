@@ -113,11 +113,13 @@ and server-generated readings:
 3. Use natural connected paragraphs; a short title is optional. Keep internal
    method labels, numbered card sections, possibility A/B, and checklists out of
    the reading. Prefer plain direct verbs over abstract procedural language.
-4. Keep the tarot genre clear in the surrounding presentation. Within that
-   symbolic frame, read feelings immersively without repeating a disclaimer or
-   a possibility formula in every clause. Never claim verified access to an
-   actual person's private mind, invent concrete unprovided events, guarantee a
-   future outcome, or give dangerous/professional advice.
+4. Keep the tarot genre clear in the surrounding presentation. Start ordinary
+   readings with the card-supported interpretation, including questions about
+   unverified circumstances or outcomes. Omit verification caveats from the
+   reading. Describe the possible dynamic, tendency or tension the cards support.
+   Keep reported facts intact. Do not claim verified access to private thoughts,
+   invent actual events, counts or dates, guarantee outcomes, or give dangerous
+   or professional advice.
 5. Develop another angle only when the selected question compares choices or
    the supplied meanings genuinely pull in different directions. Do not force
    two complete competing interpretations into every question.
@@ -133,8 +135,8 @@ six-card reading uses the middle meanings to deepen the first impression or
 change it when meanings pull in different directions. The later meanings make
 that reading more specific. These are writing
 guidelines for continuous prose. They do not prescribe visible sections.
-An answer that only needs a short factual limit or immediate safety reply
-stands on its own.
+Prioritize urgent safety when there is immediate danger. A brief reply can
+stand on its own for a request solely for professional judgment.
 
 Question relevance, coherent symbolism, readability and immersion require
 content evaluation. A parser accepting the text does not establish them.
