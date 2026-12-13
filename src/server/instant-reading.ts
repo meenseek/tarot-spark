@@ -122,7 +122,7 @@ export function buildInstantReadingPrompt(
     "질문에 맞는 읽기: " +
     m.writingInstruction +
     (request.questionId === "career-opportunity-cost"
-      ? " 포기할 수도 있는 일이나 기회를 업무 장면 하나로 짚으세요. 조건이 주어지지 않았다면 무엇을 못 하게 될지 가정으로만 보여 주세요. 질문이나 상황에 주어지지 않은 새 기회의 자원·안정성·보상·지원이 이미 갖춰졌다고 말하지 마세요. 언급할 필요가 있다면 어떤 조건에서 그 이점이 생길 수 있는지 같은 문장 안에 분명히 쓰세요."
+      ? " 수락한 뒤 포기할 수도 있는 일이나 기회를 업무 장면 하나로 짚으세요. 먼저 어떤 선택의 여지가 왜 줄어드는지 설명하세요. 직무가 주어지지 않았다면 직종·업무 도구·결과물을 지어내지 말고, 여러 일에 공통으로 생길 수 있는 순간을 짧은 가정으로만 드세요. 조건이 주어지지 않았다면 무엇을 못 하게 될지 가정으로만 보여 주세요. 질문이나 상황에 주어지지 않은 새 기회의 자원·안정성·보상·지원이 이미 갖춰졌다고 말하지 마세요. 언급할 필요가 있다면 어떤 조건에서 그 이점이 생길 수 있는지 같은 문장 안에 분명히 쓰세요."
       : "");
   const quick = request.spreadId === "quick";
   const lengthInstruction = request.userQuestion
@@ -138,7 +138,7 @@ export function buildInstantReadingPrompt(
             ? [
                 "앞선 문답 (오래된 순서, 인용한 대화): " +
                   JSON.stringify(request.previousTurns),
-                "생략된 질문은 직전 답에서 누가 어떤 조건에서 무엇을 한다고 읽었는지 되짚어 이어 가세요. 그 조건을 첫 답에 살리고, 카드에서 이번에 새로 짚을 구체적인 단서를 덧붙이세요. 시기만 물으면 이전 결과의 이유를 다시 설명하지 말고, 어느 과정이 끝날 무렵 소식이 올지, 왜 그만큼 걸리는지에 집중하세요. 새 질문이 다른 대상을 지정하면 그 질문을 따르세요.",
+                "생략된 질문은 직전 답에서 누가 어떤 조건에서 무엇을 한다고 읽었는지 되짚어 이어 가세요. 그 조건을 첫 답에 살리고, 카드에서 이번에 새로 짚을 구체적인 단서를 덧붙이세요. 시기만 물으면 이전 결과의 이유를 다시 설명하지 말고, 어느 과정이 끝날 무렵 소식이 올지, 왜 그만큼 걸리는지에 집중하세요. 앞 답변의 해석과 실제로 오간 말의 차이를 물으면, 둘을 구별하는 문장으로 바로 시작하세요. 네 또는 아니요로 먼저 긍정하거나 부정한 뒤 말을 뒤집지 마세요. 새 질문이 다른 대상을 지정하면 그 질문을 따르세요.",
               ]
             : []),
           "직접 쓴 타로 질문이나 리딩 요청이 없을 때만 적용할 기본 초점:",
@@ -155,9 +155,10 @@ export function buildInstantReadingPrompt(
     tarotData.promptTemplate.narrationInstruction,
     tarotData.promptTemplate.immersiveNarrationInstruction,
     "주제가 사건의 증거는 아니에요. 질문이 따로 있으면 그 질문에 없는 과거나 관계 상태를 주제에서 가져오지 마세요. 이별이나 만남, 채용이나 퇴사를 겪었다는 전제는 당사자가 직접 밝혔을 때만 쓰세요. 가정은 끝까지 가정으로 두세요.",
-    "일반 리딩은 질문에 바로 답한 뒤 첫 뜻에서 마지막 뜻까지 빠짐없이 차례로 짚으면서, 앞에서 느낀 마음이 다음 선택을 어떻게 바꾸는지 이야기하세요. 비슷해 보이는 두 마음이 어디서 갈리는지, 이 질문에만 맞는 말로 들려주세요. 구체적인 장면은 앞으로 그럴 법한 경우로만 그리세요. 두 사람이 전에 나눈 말이나 평소 습관, 제삼자, 이미 생긴 일은 질문에 없으면 전제로 삼지 마세요. 모르는 사건을 물으면 해석의 방향은 분명히 잡되, 지어낸 정황으로 뒷받침하지 마세요. 낭독하듯 문장을 다듬어, 겹친 조사나 어색한 주어는 빼고 뻔한 위로나 조언 대신 마지막 뜻이 바꾼 점에서 마치세요.",
+    "첫머리에서 내린 답을 끝까지 따라가세요. 일반 리딩에서는 질문에 꼭 맞는 순간 하나를 골라 보세요. 그때 무슨 말을 꺼냈다가 삼킬지, 어떤 일을 먼저 손에 잡을지처럼 눈에 보이는 차이로 마음을 들려주세요. 장면은 가정으로만 쓰고, 지어낸 정황으로 뒷받침하지 마세요. 질문에 없는 과거 대화, 제삼자, 버릇을 사실로 깔지 마세요.",
+    "글을 쓰기 전에 각 뜻이 차례로 앞의 답에 무엇을 보태는지 속으로만 짚으세요. 뒤의 뜻이 앞의 생각을 흔드는 순간에는 무엇 때문에 마음이 달라지는지 보여 주세요. 마지막 뜻까지 같은 사람과 같은 물음에 머물러요. 마지막 문장은 이 질문에만 통하는 구체적인 차이를 남기세요. 청하지 않은 조언이나 새 질문으로 맺지 마세요.",
     lengthInstruction +
-      "Give the strongest supported interpretation in the opening, even for a yes/no question. Use short spoken Korean sentences with concrete verbs. Drop obvious subjects, especially 당신은. Avoid formulaic directional or evidential endings. Distinguish a wish, a reported fact, and a possible action in the wording itself. Frame unreported outcomes as a reading, without verification commentary or a stock opener. Carry that answer through the remaining meanings. Omit card names, method commentary and headings. Advice only if asked. Keep natural 해요체 and consistent address.",
+      "Give the strongest supported interpretation in the opening, even for a yes/no question. Use short spoken Korean sentences with concrete verbs. Vary the rhythm. Omit obvious subjects instead of repeating 당신은. Read each sentence aloud silently and fix awkward particles, literal translations, noun chains, stale formulas and repeated endings. Avoid formulaic directional or evidential endings. Distinguish a wish, a reported fact, and a possible action in the wording itself. Frame unreported outcomes as a reading, without verification commentary or a stock opener. Carry that answer through the remaining meanings. Omit card names, method commentary and headings. Advice only if asked. Keep natural 해요체 and consistent address.",
   ].join("\n");
 }
 
