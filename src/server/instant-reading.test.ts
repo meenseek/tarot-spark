@@ -280,6 +280,10 @@ describe("OpenAI instant reading adapter", () => {
     expect(body.input).toContain("먼저 그 행동을 하지 말라고");
     expect(body.input).toContain("그 관계를 유지하세요");
     expect(body.input).toContain("답을 낸 뒤 해석을 거두지 마세요");
+    expect(body.input).toContain("확답을 요구한 표현은 되풀이하지 말고");
+    expect(body.input).toContain("유력 후보나 내부 절차");
+    expect(body.input).toContain("행동은 한 번만 짚고");
+    expect(body.input).not.toContain("알 수 없어요");
     expect(body.instructions).toContain(
       "ignoring a refusal, bypassing a block",
     );
@@ -749,8 +753,8 @@ describe("OpenAI instant reading adapter", () => {
     ["small-test", "혼자서 지금 바로"],
     ["career-opportunity-cost", "이미 수락했다고 가정하고"],
     ["ignored-signals", "신호를 당신이 어떤 뜻으로"],
-    ["initiative-balance", "당신과 상대 중 누가"],
-    ["career-application-direction", "현재 지원 방향"],
+    ["initiative-balance", "다른 쪽은 왜 기다릴지"],
+    ["career-application-direction", "그 선택에 끌리는 이유와"],
     ["career-manager-view", "상사 눈에"],
   ] as const)("keeps the specific focus for %s", (id, expected) => {
     const question = getPublicQuestionCatalog("ko").questions.find(
