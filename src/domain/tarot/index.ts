@@ -23,6 +23,7 @@ export {
 export { drawCards, getDefaultSpread, getSpread } from "./spreads";
 export {
   isInstantReadingTaxonomyEligible,
+  previousTurnLimit,
   parseInstantReadingRequest,
   parseInstantReadingResponse,
   validateInstantReadingText,
@@ -103,6 +104,7 @@ export type {
   SelfQuestionId,
 } from "./taxonomy";
 export type {
+  ReadingTurn,
   InstantReadingCardInput,
   InstantReadingRequest,
   InstantReading,

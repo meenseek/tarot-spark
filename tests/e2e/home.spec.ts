@@ -5,6 +5,26 @@ test.beforeEach(async ({ context }) => {
   await rejectOptionalServices(context);
 });
 
+test("keeps the YouTube question from the landing heading through the draw", async ({
+  page,
+}) => {
+  await page.goto(
+    "/ko?topic=love&question=first-contact&source=youtube&campaign=pick-a-card",
+  );
+  const wording = "내가 먼저 연락해도 될까?";
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(wording);
+  await page.getByRole("button", { name: "카드 3장 뽑기" }).click();
+  await expect(page.getByTestId("current-public-question")).toContainText(
+    wording,
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("뽑은 카드");
+  const params = new URL(page.url()).searchParams;
+  expect(params.get("question")).toBe("first-contact");
+  expect(params.get("source")).toBe("youtube");
+  expect(params.get("campaign")).toBe("pick-a-card");
+  await expect(page.getByText(/내일은 어떤 질문/)).toBeVisible();
+});
+
 for (const [width, height] of [
   [360, 740],
   [390, 844],
@@ -780,7 +800,7 @@ test("keeps generator and shared readings usable when session storage access is 
   await expect(page).toHaveURL(/\/ko\?/);
   await expect(
     page.getByRole("heading", {
-      name: "카드를 뽑아보세요.",
+      name: "뽑은 카드",
       exact: true,
     }),
   ).toBeVisible();
@@ -1671,7 +1691,9 @@ test("serves every complete tarot guide at an exact localized route", async ({
       name: /과거·현재·미래를 정하지 않고 카드 세 장 읽는 법/,
     }),
   ).toBeVisible();
-  await expect(page.getByText(/신뢰를 다시 쌓을 여지는 있어요/)).toBeVisible();
+  await expect(
+    page.getByText(/두 사람이 불편한 얘기까지 꺼낼 수 있는지/),
+  ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "카드 세 장 뽑기" }),
   ).toHaveAttribute("href", "/ko?spread=quick");
@@ -1722,7 +1744,7 @@ test("preserves reading and private context when switching languages", async ({
 
   await expect(
     page.getByRole("heading", {
-      name: "카드를 뽑아보세요.",
+      name: "뽑은 카드",
     }),
   ).toBeVisible();
   await page.getByText("다른 AI에 복사할 상황").click();
@@ -1897,7 +1919,7 @@ test("shows an instant Korean reading without sending private context", async ({
   await instant.click();
 
   await expect(page.getByTestId("instant-reading-result")).toBeVisible();
-  const heading = page.getByRole("heading", { name: "AI 카드 흐름 해석" });
+  const heading = page.getByRole("heading", { name: "내 질문에 대한 해석" });
   await expect(heading).toBeFocused();
   await expectRedrawTabOrderAfter(heading, page);
   await expect(page.getByTestId("instant-reading-result")).toContainText(
@@ -1964,7 +1986,7 @@ for (const width of [390, 1280]) {
     ).toHaveClass(/ts-secondary-action/);
     await primary.click();
     const heading = page.getByRole("heading", {
-      name: "AI 카드 흐름 해석",
+      name: "내 질문에 대한 해석",
       exact: true,
     });
     await expect(heading).toBeFocused();
@@ -2320,7 +2342,7 @@ test("cancels visible loading and retries an error into a successful reading", a
   ).toBeFocused();
   await page.getByRole("button", { name: "다시 시도하기" }).click();
   await expect(
-    page.getByRole("heading", { name: "AI 카드 흐름 해석", exact: true }),
+    page.getByRole("heading", { name: "내 질문에 대한 해석", exact: true }),
   ).toBeFocused();
   expect(requests).toBe(3);
 });

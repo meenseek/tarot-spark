@@ -29,6 +29,8 @@ import {
   maxUserContextLength,
   parseInstantReadingResponse,
   type DrawnCard,
+  previousTurnLimit,
+  type ReadingTurn,
   type InstantReadingRequest,
   type InstantReading,
   type LocaleTarotData,
@@ -233,7 +235,10 @@ export function TarotExperienceClient({
     value: InstantReading;
     onView: () => void;
   }>();
-  const [previousReading, setPreviousReading] = useState<InstantReading>();
+  const [previousTurns, setPreviousTurns] = useState<readonly ReadingTurn[]>(
+    [],
+  );
+  const continuing = previousTurns.length > 0 && !instantReading;
   const [instantReadingStatus, setInstantReadingStatus] =
     useState<InstantReadingStatus>("idle");
   const drawSequenceIdRef = useRef(0);
@@ -818,7 +823,7 @@ export function TarotExperienceClient({
     }
 
     if (instantReadingQuestionAvailable) {
-      if (instantReading) setPreviousReading(instantReading.value);
+      if (instantReading) setPreviousTurns([]);
       resetInstantReading();
     }
 
@@ -827,6 +832,35 @@ export function TarotExperienceClient({
       privateContext: value,
     });
     setCopyState("idle");
+  }
+
+  function startFollowUp() {
+    const editor = editorRef.current;
+    if (!editor || !instantReading || !currentResult || !currentTopic) return;
+    const question =
+      currentResult.inputs.privateContext.trim() ||
+      currentQuestion?.title ||
+      currentTopic.label;
+    const turn = { question, answer: instantReading.value.text };
+    setPreviousTurns([...previousTurns, turn].slice(-previousTurnLimit));
+    resetInstantReading();
+    dispatchSession({
+      type: "SET_CURRENT_PRIVATE_CONTEXT",
+      privateContext: "",
+    });
+    setCopyState("idle");
+    editor.open = true;
+    editor.querySelector("textarea")?.focus();
+  }
+
+  function startFresh() {
+    resetInstantReading();
+    setPreviousTurns([]);
+    const editor = editorRef.current;
+    if (editor) {
+      editor.open = true;
+      editor.querySelector("textarea")?.focus();
+    }
   }
 
   function preserveContextForLocaleChange(targetLocale: Locale) {
@@ -870,7 +904,7 @@ export function TarotExperienceClient({
     action: "DRAW_COMMIT" | "REDRAW_COMMIT",
     picks?: DrawnCard[],
   ) {
-    setPreviousReading(undefined);
+    setPreviousTurns([]);
     resetInstantReading();
     shouldScrollToResultRef.current = true;
     resultScrollBehaviorRef.current = event.detail > 0 ? "smooth" : "auto";
@@ -951,12 +985,13 @@ export function TarotExperienceClient({
       return;
     }
 
-    instantReadingRequestRef.current?.abort();
-    const controller = new AbortController();
-    instantReadingRequestRef.current = controller;
     const userQuestion = instantReadingQuestionAvailable
       ? currentResult.inputs.privateContext.trim()
       : "";
+    if (continuing && !userQuestion) return;
+    instantReadingRequestRef.current?.abort();
+    const controller = new AbortController();
+    instantReadingRequestRef.current = controller;
     const readingRequest = {
       cards: cards.map(({ card }) => ({ cardId: card.id })),
       spreadId: currentResult.inputs.spreadId,
@@ -966,6 +1001,7 @@ export function TarotExperienceClient({
         ? { questionId: currentResult.inputs.questionId }
         : {}),
       ...(userQuestion ? { userQuestion } : {}),
+      ...(continuing && userQuestion ? { previousTurns } : {}),
     } satisfies InstantReadingRequest;
 
     setInstantReading(undefined);
@@ -1431,6 +1467,7 @@ export function TarotExperienceClient({
               contextPlaceholder={currentTopic?.contextPlaceholder ?? ""}
               copy={copy}
               instantReadingQuestionAvailable={instantReadingQuestionAvailable}
+              continuing={continuing}
               onContextChange={changeCurrentUserContext}
               userContext={currentResult?.inputs.privateContext ?? ""}
             />
@@ -1442,7 +1479,8 @@ export function TarotExperienceClient({
           currentResult?.inputs.privateContext.trim().length,
         )}
         instagramImageStatus={instagramImageStatus}
-        previousReading={previousReading}
+        previousTurns={previousTurns}
+        onStartFresh={startFresh}
         instantReading={instantReading?.value}
         onInstantReadingView={instantReading?.onView}
         instantReadingEnabled={
@@ -1481,14 +1519,7 @@ export function TarotExperienceClient({
                   <Button
                     className="ts-primary-action sm:grow"
                     type="button"
-                    onClick={() => {
-                      const editor = editorRef.current;
-                      if (!editor) return;
-                      editor.open = true;
-                      const field = editor.querySelector("textarea");
-                      field?.focus();
-                      field?.select();
-                    }}
+                    onClick={startFollowUp}
                   >
                     {copy.instantReading.follow}
                   </Button>
@@ -1552,17 +1583,25 @@ export function TarotExperienceClient({
           locale === "ko" ? "[word-break:keep-all]" : "[text-wrap:balance]"
         }`}
       >
-        {session.mode === "edit-next-draw"
-          ? copy.editNextHeading
-          : copy.heading}
+        {session.mode === "edit-next-draw" ? (
+          copy.editNextHeading
+        ) : session.mode === "result" ? (
+          copy.cardOverviewLabel
+        ) : selectedQuestion ? (
+          <span data-testid="draw-question">{selectedQuestion.title}</span>
+        ) : (
+          copy.heading
+        )}
       </h1>
-      <p className="max-w-xl text-base leading-7 text-ts-muted">
-        {session.mode === "edit-next-draw"
-          ? copy.editNextIntro
-          : formInstantReadingAvailable
-            ? copy.instantReading.entryIntro
-            : copy.intro}
-      </p>
+      {session.mode !== "result" && (
+        <p className="max-w-xl text-base leading-7 text-ts-muted">
+          {session.mode === "edit-next-draw"
+            ? copy.editNextIntro
+            : formInstantReadingAvailable
+              ? copy.instantReading.entryIntro
+              : copy.intro}
+        </p>
+      )}
     </div>
   );
 
@@ -1604,7 +1643,7 @@ export function TarotExperienceClient({
           </button>
         ))}
       </div>
-      {selectedQuestion && (
+      {session.mode === "edit-next-draw" && selectedQuestion && (
         <p
           className="text-sm font-semibold text-ts-ink"
           data-testid="draw-question"
@@ -1908,6 +1947,11 @@ export function TarotExperienceClient({
           </div>
         </div>
 
+        {session.mode === "result" && (
+          <p className="mx-auto max-w-xl text-center text-sm leading-6 text-ts-muted">
+            {copy.dailyReturn}
+          </p>
+        )}
         <Link
           className={`${secondaryButtonClassName} mx-auto w-full max-w-4xl`}
           data-testid="daily-question-link"

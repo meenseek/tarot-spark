@@ -206,10 +206,13 @@ the number or order of its DOM wrappers.
   committed result in state; cancelling discards the draft, restores the result
   and trigger focus, and does not replay the card reveal.
 - After a successful reading, prioritize asking again with the same cards
-  when custom questions are enabled. Open and focus the editor. Editing
-  keeps one previous answer in memory for this spread, including through
-  a failed or cancelled request. Never send it with the new question.
-  A new draw clears the previous answer and never calls AI automatically.
+  when custom questions are enabled. A follow-up opens a blank focused
+  editor. Show what OpenAI will receive and let the reader remove prior
+  turns. Send up to two preceding exchanges only when the reader explicitly
+  requests a follow-up on the same draw. Keep them in page memory through
+  failure or cancellation. Direct edits start a new question. Never add
+  earlier exchanges to copied prompts, locale handoff, shares or analytics.
+  A new draw clears the exchanges and never calls AI automatically.
   Where questions are unavailable and no direct context was entered,
   prioritize same-settings redraw. Keep next-draw edits secondary.
 - Keep preset-question changes inside the next-draw draft so cancelling restores

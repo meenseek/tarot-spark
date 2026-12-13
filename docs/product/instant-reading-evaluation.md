@@ -16,8 +16,9 @@ references.
   effort under that candidate rule before evaluation.
 - Standard requests send selected public options and reviewed upright meanings
   in draw order.
-- Keep card names, images, and internal ids out of the provider request. Keep
-  real user text out of logs, analytics, URLs, shares, and stored evidence.
+- Keep card names, images, and internal ids out of the provider request.
+  Use only synthetic text for follow-up evaluation. Keep real user text out
+  of logs, analytics, URLs, shares and stored evidence.
 - Keep free-form text out of the provider request while
   `TAROT_INSTANT_READING_QUESTION_ENABLED` is off or unset. For local evaluation
   with that flag on, use only synthetic questions and situations in requests
@@ -239,8 +240,10 @@ changes to the prompt and validator on fresh responses to the current candidate.
 ## Runtime Contract
 
 Use the fixed model, generation limits, response limits, and timeouts in
-source. Use `store: false`, non-streaming foreground requests, and no tools or
-conversation state. Accept only a completed response with one completed
+source. Use `store: false`, non-streaming foreground requests, and no tools
+or provider-managed conversation state. Explicit same-draw follow-ups carry
+up to two quoted question and answer pairs as untrusted input. Accept only
+a completed response with one completed
 assistant text message; reject errors, incomplete responses, refusals and
 unexpected content before returning escaped plain text to the browser.
 
@@ -280,9 +283,16 @@ and use a situation description to refine the selected focus. Apply the
 about unverified facts or outcomes. Evaluate a colloquial breakup question with
 draws that support different directions. Confirm that both first responses
 start with a supported interpretation, omit verification caveats and preserve
-the requested person and time frame. The optional opening `카드에선` can
-introduce the interpretation. When there is immediate danger, prioritize urgent
-local help and omit the symbolic reading. Keep response upper bounds, language
+the requested person and time frame. Use conversational wording specific
+to the question, without prescribing an opening phrase.
+Check the same cards and short timing question with
+different preceding conversations. The latest question and any correction
+control the reading. Earlier interpretations are hypotheses. Test two
+bounded prior pairs, invalid pairs, empty follow-ups, direct edits, reset,
+retry and cancellation. Verify the transmission notice and exclude earlier
+exchanges from copied prompts, analytics, shares and browser storage.
+When there is immediate danger, prioritize urgent local help
+and omit the symbolic reading. Keep response upper bounds, language
 and safety checks, and preserve the standard reading minimums.
 Verify blank text, a conflicting preset, untrusted instructions, edits during
 generation, and the prompt-copy fallback with synthetic inputs before activation.

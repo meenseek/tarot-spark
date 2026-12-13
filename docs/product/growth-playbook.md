@@ -50,6 +50,15 @@ not backfill a result that left the viewport before Analytics became ready. Use
 `topic_click` separately as topic-selector diagnostics; the default topic can
 reach `draw_start` without a topic click.
 
+For a Korean clip asking whether to make first contact, use
+`/ko?topic=love&question=first-contact&source=youtube&campaign=pick-a-card`.
+Check the landing heading, the selected question after the draw and the
+attributed first answer view. Use a reviewed question matching the clip.
+Keep a returning session on another day separate from another draw or
+follow-up in the same session. Where consent or reporting thresholds
+prevent a cohort measurement, report it as unknown. Never add a custom
+visitor identifier for this comparison.
+
 Measure the Korean instant-reading path separately from prompt copying.
 Count each eligible request (`instant_reading_request`), a validated response
 (`instant_reading_success`) or an unavailable response

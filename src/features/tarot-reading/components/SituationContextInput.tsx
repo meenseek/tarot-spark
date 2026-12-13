@@ -4,6 +4,7 @@ import type { TarotReadingCopy } from "../i18n";
 
 type SituationContextInputProps = {
   readonly useResultNotice?: boolean;
+  readonly continuing?: boolean;
   readonly contextCountLabel: string;
   readonly contextPlaceholder: string;
   readonly copy: TarotReadingCopy;
@@ -14,6 +15,7 @@ type SituationContextInputProps = {
 
 export function SituationContextInput({
   useResultNotice = false,
+  continuing = false,
   contextCountLabel,
   contextPlaceholder,
   copy,
@@ -36,6 +38,7 @@ export function SituationContextInput({
       )}
       <Textarea
         announceError={false}
+        required={continuing}
         aria-describedby={
           useResultNotice
             ? "result-private-context tarot-context-count"
@@ -43,7 +46,11 @@ export function SituationContextInput({
         }
         className="ts-textarea-input ts-textarea-input--context"
         id="tarot-user-context"
-        label={`${copy.contextInputLabel} (${copy.contextOptional})`}
+        label={
+          continuing
+            ? copy.contextInputLabel
+            : `${copy.contextInputLabel} (${copy.contextOptional})`
+        }
         maxLength={maxUserContextLength}
         onChange={(event) =>
           onContextChange(

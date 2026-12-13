@@ -251,7 +251,7 @@ describe("tarot prompt", () => {
 
       expect(prompt).toContain(
         locale === "ko"
-          ? "질문에 대한 카드의 답을 먼저 읽고"
+          ? "질문부터 답하고, 방법을 물었을 때만"
           : "Read the card-based answer first",
       );
       expect(prompt).not.toContain(
@@ -349,6 +349,9 @@ describe("tarot prompt", () => {
     expect(korean).toContain("첫 문장부터 카드가 가리키는 흐름으로 답하세요");
     expect(korean).toContain("사실 확인의 한계를 리딩 본문에 덧붙이지 마세요");
     expect(korean).toContain("실제 사건, 숫자, 날짜, 결과를 정해 주지 말고");
+    expect(korean).toContain(
+      "무엇 때문에 당사자가 두 마음 사이에서 망설이는지 읽으세요",
+    );
     expect(korean).not.toContain("한 문장으로 답하고 끝내요");
 
     const english = getPrompt("en", "quick", "Did they break up?").prompt;

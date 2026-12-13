@@ -200,9 +200,7 @@ describe("Home", () => {
         screen.getByRole("button", { name: "AI에게 바로 질문하기" }),
       );
     ask();
-    fireEvent.click(
-      await screen.findByRole("button", { name: "같은 카드로 또 물어보기" }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: "이어서 묻기" }));
     const editor = screen.getByRole("textbox", { name: /상황이나 궁금한 점/ });
     expect(editor).toHaveFocus();
     const second = "그 사람은 다음 만남을 어떻게 생각할까?";
@@ -219,7 +217,10 @@ describe("Home", () => {
     expect(previous.textContent).toContain(answer.text);
     const body = JSON.parse(String(provider.mock.calls[2]?.[1]?.body));
     expect(body.userQuestion).toBe(second);
-    expect(JSON.stringify(body)).not.toContain(answer.text.slice(0, 15));
+    expect(body.previousTurns).toEqual([
+      { question: expect.any(String), answer: answer.text },
+    ]);
+    expect(body).toEqual(JSON.parse(String(provider.mock.calls[1]?.[1]?.body)));
     expect(decodeURIComponent(window.location.href)).not.toContain(second);
     fireEvent.click(screen.getByTestId("redraw-action"));
     expect(screen.queryByTestId("previous-reading")).not.toBeInTheDocument();
@@ -467,7 +468,7 @@ describe("Home", () => {
     });
     const result = within(screen.getByTestId("instant-reading-result"));
     const resultHeading = screen.getByRole("heading", {
-      name: "AI 카드 흐름 해석",
+      name: "내 질문에 대한 해석",
     });
     expect(resultHeading).toHaveFocus();
     const readingText = result.getByText(

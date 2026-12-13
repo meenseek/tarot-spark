@@ -211,6 +211,59 @@ describe("POST /api/reading", () => {
     },
   );
 
+  it("requires an enabled question and bounds full Korean follow-ups before provider contact", async () => {
+    const turn = { question: "가".repeat(500), answer: "나".repeat(2400) };
+    const input = {
+      ...validRequest,
+      spreadId: "deep",
+      cards: [
+        ...validRequest.cards,
+        { cardId: "death" },
+        { cardId: "cups-2" },
+        { cardId: "temperance" },
+      ],
+      userQuestion: "다".repeat(500),
+      previousTurns: [turn, turn],
+    };
+    const provider = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        Response.json(
+          createProviderPayload("두 사람이 함께 시간을 보내고 싶어 해요."),
+        ),
+      );
+    expect(
+      (
+        await POST(
+          createJsonRequest({
+            ...validRequest,
+            userQuestion: "그럼요?",
+            previousTurns: [
+              { question: "그 사람은요?", answer: "마음이 있어요." },
+            ],
+          }),
+        )
+      ).status,
+    ).toBe(400);
+    process.env["TAROT_INSTANT_READING_QUESTION_ENABLED"] = "true";
+    expect(
+      (await POST(createJsonRequest({ ...input, userQuestion: " " }))).status,
+    ).toBe(400);
+    expect(
+      (
+        await POST(
+          createJsonRequest({ ...input, userQuestion: "가".repeat(14000) }),
+        )
+      ).status,
+    ).toBe(413);
+    expect(provider).not.toHaveBeenCalled();
+    expect((await POST(createJsonRequest(input))).status).toBe(200);
+    expect(provider).toHaveBeenCalledTimes(1);
+    expect(
+      JSON.parse(String(provider.mock.calls[0]?.[1]?.body)).input,
+    ).toContain(JSON.stringify(input.previousTurns));
+  });
+
   it("rejects declared and streamed oversized bodies", async () => {
     const declared = await POST(
       new Request("http://localhost/api/reading", {

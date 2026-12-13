@@ -45,7 +45,8 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     const requests: { userQuestion?: string; cards?: unknown }[] = [];
     const question = "이 관계에서 제가 먼저 무엇을 살펴보면 좋을까요?";
-    const revised = "나는 무엇 때문에 거리를 두고 싶은 걸까요?";
+    const revised = "그럼 언제쯤이 좋을까요?";
+    await stubClipboard(page);
     const answer = "내가 편하게 마음을 표현할 수 있는 순간부터 살펴봐요.";
     const revisedAnswer = "관계에서 내 속도를 되찾고 싶은 마음이 먼저 보여요.";
     await page.route("**/api/reading", async (route) => {
@@ -95,13 +96,19 @@ for (const width of [390, 1280]) {
     expect(requests[0]?.userQuestion).toBe(question);
     await retry.click();
     await expect(
-      page.getByRole("heading", { name: "AI 카드 흐름 해석" }),
+      page.getByRole("heading", { name: "내 질문에 대한 해석" }),
     ).toBeFocused();
     await expect(page.getByTestId("instant-reading-result")).toHaveText(answer);
     expect(requests[1]?.userQuestion).toBe(question);
 
-    await page.getByRole("button", { name: "같은 카드로 또 물어보기" }).click();
+    await page.getByRole("button", { name: "이어서 묻기" }).click();
     await expect(contextField).toBeFocused();
+    await expect(contextField).toHaveValue("");
+    await expect(contextField).toHaveAttribute("required", "");
+    await expect(contextField).toHaveAccessibleDescription(/이전 문답.*OpenAI/);
+    await contextField.fill("   ");
+    await expect(ask).toBeDisabled();
+    await expect(ask).toHaveAccessibleDescription(/이전 문답.*OpenAI/);
     await contextField.fill(revised);
     const previous = page.getByTestId("previous-reading");
     await previous.locator("summary").click();
@@ -117,10 +124,59 @@ for (const width of [390, 1280]) {
       cards: requests[0]?.cards,
     });
     expect(decodeURIComponent(page.url())).not.toContain(revised);
-    expect(JSON.stringify(requests[2])).not.toContain(answer);
+    expect(requests[2]).toMatchObject({
+      previousTurns: [{ question, answer }],
+    });
+    await resultActions
+      .getByRole("button", { name: "프롬프트 복사하기" })
+      .click();
+    const prompt = await readClipboard(page);
+    expect(prompt).toContain(revised);
+    expect(prompt).not.toContain(question);
+    expect(prompt).not.toContain(answer);
+    const stored = await page.evaluate(() =>
+      JSON.stringify([localStorage, sessionStorage]),
+    );
+    expect(stored).not.toContain(question);
+    expect(stored).not.toContain(answer);
     await expect(previous.locator("p")).toHaveText(answer);
+    const follow = page.getByRole("button", { name: "이어서 묻기" });
+    await follow.click();
+    await contextField.fill("그때 제가 먼저 할까요?");
+    await ask.click();
+    await expect(follow).toBeVisible();
+    expect(requests[3]).toMatchObject({
+      previousTurns: [
+        { question, answer },
+        { question: revised, answer: revisedAnswer },
+      ],
+    });
+    await follow.click();
+    await expect(previous.locator("strong")).toHaveText([
+      revised,
+      "그때 제가 먼저 할까요?",
+    ]);
+    await page.getByRole("button", { name: "이전 대화 빼기" }).click();
+    await contextField.fill("새로 만날 사람은 어떤 사람일까요?");
+    await ask.click();
+    await expect(follow).toBeVisible();
+    expect(requests[4]).not.toHaveProperty("previousTurns");
+    await follow.click();
+    await contextField.fill("그때는요?");
+    await ask.click();
+    await expect(follow).toBeVisible();
+    await contextField.fill("직접 고친 질문입니다.");
+    await expect(previous).toHaveCount(0);
+    await expect(page.getByTestId("instant-reading-result")).toHaveCount(0);
+    await ask.click();
+    await expect(follow).toBeVisible();
+    expect(requests[6]).not.toHaveProperty("previousTurns");
+    await follow.click();
     await page.getByTestId("redraw-action").click();
     await expect(previous).toHaveCount(0);
+    await ask.click();
+    await expect.poll(() => requests.length).toBe(8);
+    expect(requests[7]).not.toHaveProperty("previousTurns");
   });
 }
 
