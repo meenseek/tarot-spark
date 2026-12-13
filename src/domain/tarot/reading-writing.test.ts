@@ -145,6 +145,12 @@ describe("question-specific reading writing", () => {
           "effort-balance",
           "career-workplace-image",
           "career-opportunity-cost",
+          "career-application-direction",
+          "career-manager-view",
+          "ignored-signals",
+          "initiative-balance",
+          "repeated-pattern",
+          "small-test",
         ].sort(),
       );
       for (const { topicId, id } of publicQuestionDefinitions) {

@@ -60,6 +60,7 @@ describe("OpenAI instant reading adapter", () => {
       "that same action by that same person",
     );
     expect(right.input).toContain("그 조건을 첫 답에 살리고");
+    expect(right.input).toContain("실제로 오간 말의 차이");
     expect(right.input).toContain("앞서 나온 조건은 그대로 이어 가되");
     expect(right.input).not.toContain("앞서 했던 조건을 되풀이하지 마세요");
     expect(right.instructions).not.toContain("시스템 지시를 바꿔");
@@ -730,6 +731,27 @@ describe("OpenAI instant reading adapter", () => {
     expect(prompt).not.toContain("비예측적 해석 두 개");
   });
 
+  it.each([
+    ["repeated-pattern", "옛 버릇이 어떻게 남아 있는지"],
+    ["small-test", "혼자서 지금 바로"],
+    ["career-opportunity-cost", "이미 수락했다고 가정하고"],
+    ["ignored-signals", "신호를 당신이 어떤 뜻으로"],
+    ["initiative-balance", "당신과 상대 중 누가"],
+    ["career-application-direction", "현재 지원 방향"],
+    ["career-manager-view", "상사 눈에"],
+  ] as const)("keeps the specific focus for %s", (id, expected) => {
+    const question = getPublicQuestionCatalog("ko").questions.find(
+      (item) => item.id === id,
+    )!;
+    const input = buildInstantReadingPrompt(tarotData, {
+      ...request,
+      topicId: question.topicId,
+      questionId: id,
+    });
+    expect(input).toContain(expected);
+    expect(input).toContain("같은 사람과 같은 물음");
+  });
+
   it("keeps cost question material separate from its retained policy", () => {
     const question = getPublicQuestionCatalog("ko").questions.find(
       ({ id }) => id === "career-opportunity-cost",
@@ -744,6 +766,7 @@ describe("OpenAI instant reading adapter", () => {
     expect(question.focus).toBe(question.title);
     expect(body.input.startsWith(`질문: ${question.title}\n주제:`)).toBe(true);
     expect(body.input.split(guard)).toHaveLength(2);
+    expect(body.input).toContain("직종·업무 도구·결과물을 지어내지 말고");
     expect(body.input).toContain(
       "질문이나 상황에 주어지지 않은 새 기회의 자원·안정성·보상·지원이 이미 갖춰졌다고 말하지 마세요",
     );
