@@ -12,6 +12,7 @@ export type InstantReadingStatus =
 type InstantReadingPanelProps = {
   readonly actionRef: RefObject<HTMLButtonElement | null>;
   readonly copy: TarotReadingCopy["instantReading"];
+  readonly onView?: (() => void) | undefined;
   readonly reading: InstantReading | undefined;
   readonly status: InstantReadingStatus;
 };
@@ -19,6 +20,7 @@ type InstantReadingPanelProps = {
 export function InstantReadingPanel({
   actionRef,
   copy,
+  onView,
   reading,
   status,
 }: InstantReadingPanelProps) {
@@ -36,6 +38,44 @@ export function InstantReadingPanel({
       actionRef.current?.focus();
     }
   }, [actionRef, status]);
+
+  const articleRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const target = articleRef.current;
+    if (!target || !onView || typeof IntersectionObserver === "undefined")
+      return;
+    let observer: IntersectionObserver | undefined;
+    function stop() {
+      observer?.disconnect();
+      observer = undefined;
+      document.removeEventListener("visibilitychange", observe);
+    }
+    function observe() {
+      observer?.disconnect();
+      observer = undefined;
+      if (document.visibilityState !== "visible" || !target) return;
+      const current = new IntersectionObserver(
+        (entries) => {
+          const entry = entries.at(-1);
+          if (
+            observer === current &&
+            document.visibilityState === "visible" &&
+            entry?.isIntersecting &&
+            entry.intersectionRatio > 0
+          ) {
+            stop();
+            onView?.();
+          }
+        },
+        { threshold: Number.EPSILON },
+      );
+      observer = current;
+      current.observe(target);
+    }
+    document.addEventListener("visibilitychange", observe);
+    observe();
+    return stop;
+  }, [onView]);
 
   const loading = status === "loading";
   const unavailable = status === "unavailable";
@@ -72,6 +112,7 @@ export function InstantReadingPanel({
           </h2>
           <p className="text-xs leading-5 text-ts-muted">{copy.disclosure}</p>
           <article
+            ref={articleRef}
             aria-labelledby="instant-reading-heading"
             data-testid="instant-reading-result"
           >

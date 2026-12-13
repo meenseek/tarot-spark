@@ -13,6 +13,7 @@ import {
   isPublicQuestionId,
 } from "@/features/reading-questions/registry";
 import {
+  type AnalyticsEventName,
   announceAnalyticsReady,
   clearAnalyticsReady,
 } from "@/features/tarot-reading/analytics";
@@ -25,6 +26,14 @@ import { isLocale } from "@/i18n/config";
 import { sendGoogleTag } from "@/integrations/google-tag";
 
 type AnalyticsPayload = Record<string, string | number | boolean>;
+const resultKeys = [
+  "locale",
+  "topic_id",
+  "spread_id",
+  "style_id",
+  "draw_style_id",
+  "card_count",
+] as const;
 const analyticsEventPayloadKeys = {
   topic_click: ["locale", "topic_id"],
   draw_start: ["locale", "topic_id", "spread_id", "style_id", "draw_style_id"],
@@ -37,47 +46,18 @@ const analyticsEventPayloadKeys = {
     "card_order",
     "card_id",
   ],
-  result_view: [
-    "locale",
-    "topic_id",
-    "spread_id",
-    "style_id",
-    "draw_style_id",
-    "card_count",
-  ],
-  prompt_copy: [
-    "locale",
-    "topic_id",
-    "spread_id",
-    "style_id",
-    "draw_style_id",
-    "card_count",
-    "surface",
-  ],
-  share_click: [
-    "locale",
-    "topic_id",
-    "spread_id",
-    "style_id",
-    "draw_style_id",
-    "card_count",
-    "method",
-  ],
-  share_result: [
-    "locale",
-    "topic_id",
-    "spread_id",
-    "style_id",
-    "draw_style_id",
-    "card_count",
-    "method",
-    "outcome",
-  ],
-} as const;
+  result_view: resultKeys,
+  instant_reading_request: resultKeys,
+  instant_reading_success: resultKeys,
+  instant_reading_unavailable: resultKeys,
+  instant_reading_view: resultKeys,
+  prompt_copy: [...resultKeys, "surface"],
+  share_click: [...resultKeys, "method"],
+  share_result: [...resultKeys, "method", "outcome"],
+} as const satisfies Record<AnalyticsEventName, readonly string[]>;
 const analyticsAttributionPayloadKeys = ["source", "campaign"] as const;
 const analyticsQuestionPayloadKey = "question_id";
 
-type AnalyticsEventName = keyof typeof analyticsEventPayloadKeys;
 const shareMethods = [
   "kakaotalk",
   "native",
@@ -295,7 +275,7 @@ function isAnalyticsPayload(
     return false;
   }
 
-  if (name === "result_view") {
+  if (name === "result_view" || name.startsWith("instant_reading_")) {
     return true;
   }
 

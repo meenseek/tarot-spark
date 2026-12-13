@@ -46,6 +46,7 @@ import { localeNames, supportedLocales, type Locale } from "@/i18n/config";
 import { formatTemplateStrict } from "@/i18n/template";
 import {
   captureAnalyticsInvocation,
+  trackInstantReading,
   getAnalyticsAttributionPayload,
   isAnalyticsInvocationEligible,
   runWhenAnalyticsReady,
@@ -208,7 +209,10 @@ export function TarotExperienceClient({
     useState<InstagramImagePreparation>();
   const [preparedInstagramImage, setPreparedInstagramImage] =
     useState<PreparedInstagramImage>();
-  const [instantReading, setInstantReading] = useState<InstantReading>();
+  const [instantReading, setInstantReading] = useState<{
+    value: InstantReading;
+    onView: () => void;
+  }>();
   const [instantReadingStatus, setInstantReadingStatus] =
     useState<InstantReadingStatus>("idle");
   const drawSequenceIdRef = useRef(0);
@@ -576,6 +580,7 @@ export function TarotExperienceClient({
   useEffect(
     () => () => {
       instantReadingRequestRef.current?.abort();
+      instantReadingRequestRef.current = undefined;
     },
     [],
   );
@@ -893,6 +898,21 @@ export function TarotExperienceClient({
     });
   }
 
+  function resultAnalytics(result: NonNullable<typeof currentResult>) {
+    return {
+      ...analyticsAttribution,
+      locale,
+      topic_id: result.inputs.topicId,
+      card_count: result.cards.length,
+      draw_style_id: result.drawStyleId,
+      spread_id: result.inputs.spreadId,
+      style_id: result.inputs.styleId,
+      ...(result.inputs.questionId
+        ? { question_id: result.inputs.questionId }
+        : {}),
+    };
+  }
+
   async function generateInstantReading() {
     if (
       !instantReadingEnabled ||
@@ -923,6 +943,7 @@ export function TarotExperienceClient({
 
     setInstantReading(undefined);
     setInstantReadingStatus("loading");
+    const analytics = trackInstantReading(resultAnalytics(currentResult));
     let timedOut = false;
     const timeoutId = window.setTimeout(() => {
       timedOut = true;
@@ -946,12 +967,13 @@ export function TarotExperienceClient({
       const payload: unknown = await response.json();
       const nextReading = parseInstantReadingResponse(payload, readingRequest);
 
-      if (!nextReading) {
+      if (timedOut || !nextReading) {
         throw new Error("Instant reading response is invalid.");
       }
 
       if (instantReadingRequestRef.current === controller) {
-        setInstantReading(nextReading);
+        analytics.success();
+        setInstantReading({ value: nextReading, onView: analytics.view });
         setInstantReadingStatus("success");
       }
     } catch (error) {
@@ -968,6 +990,7 @@ export function TarotExperienceClient({
       }
 
       setInstantReading(undefined);
+      analytics.unavailable();
       setInstantReadingStatus("unavailable");
     } finally {
       window.clearTimeout(timeoutId);
@@ -1002,17 +1025,8 @@ export function TarotExperienceClient({
     const promptChangeId = currentResult.promptChangeId;
     const analyticsInvocation = captureAnalyticsInvocation();
     const analyticsPayload = {
-      ...analyticsAttribution,
-      locale,
-      topic_id: currentResult.inputs.topicId,
-      card_count: currentResult.cards.length,
-      draw_style_id: currentResult.drawStyleId,
-      spread_id: currentResult.inputs.spreadId,
-      style_id: currentResult.inputs.styleId,
+      ...resultAnalytics(currentResult),
       surface: "reading_result",
-      ...(currentResult.inputs.questionId
-        ? { question_id: currentResult.inputs.questionId }
-        : {}),
     } as const;
     setCopyState("idle");
 
@@ -1400,7 +1414,8 @@ export function TarotExperienceClient({
           currentResult?.inputs.privateContext.trim().length,
         )}
         instagramImageStatus={instagramImageStatus}
-        instantReading={instantReading}
+        instantReading={instantReading?.value}
+        onInstantReadingView={instantReading?.onView}
         instantReadingEnabled={
           viewMode === "generator" &&
           locale === "ko" &&

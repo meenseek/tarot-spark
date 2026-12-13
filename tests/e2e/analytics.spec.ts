@@ -371,3 +371,69 @@ test("queues one sanitized page view per route and forwards a real draw", async 
     }),
   );
 });
+
+test("separates an unavailable instant response, retry and visible answer from prompt copies", async ({
+  page,
+  context,
+}) => {
+  await isolateAnalytics(context);
+  let first = true;
+  const answer = `다가가고 싶은 마음, 지키고 싶은 선
+
+당신에게는 설렘과 조심스러움이 함께 있어요. 새로운 만남을 향해 한 걸음 내딛고 싶지만, 좋아하는 마음만으로 자신의 속도를 놓치고 싶지는 않아요.
+
+가볍게 시작하는 용기에 자신을 표현하는 힘이 더해져요. 여기에 상처를 경계하는 마음도 나란히 놓여 있어서, 모든 것을 한꺼번에 보여주기보다 편안한 만큼 가까워지는 쪽이 잘 어울립니다. 잘 보이려고 괜찮지 않은 것까지 괜찮다고 넘길 필요는 없어요.
+
+지금은 큰 약속보다 서로 부담 없이 대화를 이어갈 수 있는지를 느껴보세요. 작은 표현에도 자신답게 웃을 수 있는 만남을 바라고 있어요.`;
+  await page.route("**/api/reading", async (route) => {
+    if (first) {
+      first = false;
+      return route.fulfill({ status: 503, json: { code: "private-error" } });
+    }
+    return route.fulfill({ json: { text: answer } });
+  });
+  await page.goto(
+    "/ko?utm_source=youtube&utm_medium=channel&utm_campaign=profile",
+  );
+  await expect
+    .poll(() => page.evaluate(() => window.tarotSparkAnalyticsReady))
+    .toBe(true);
+  await page.getByRole("button", { name: "카드 3장 뽑기" }).click();
+  await page.getByRole("button", { name: "AI에게 바로 질문하기" }).click();
+  await page.getByRole("button", { name: "다시 시도하기" }).click();
+  const article = page.getByTestId("instant-reading-result");
+  await expect(article).toHaveText(answer);
+  await article.scrollIntoViewIfNeeded();
+  const events = () =>
+    page.evaluate(() =>
+      (window.dataLayer ?? [])
+        .map((entry) => Array.from(entry as IArguments))
+        .filter(
+          ([cmd, name]) =>
+            cmd === "event" && String(name).startsWith("instant_reading_"),
+        ),
+    );
+  await expect
+    .poll(async () => (await events()).map((e) => e[1]))
+    .toEqual([
+      "instant_reading_request",
+      "instant_reading_unavailable",
+      "instant_reading_request",
+      "instant_reading_success",
+      "instant_reading_view",
+    ]);
+  for (const event of await events()) {
+    expect(event[2]).toMatchObject({
+      source: "youtube",
+      campaign: "profile",
+      locale: "ko",
+      card_count: 3,
+    });
+    expect(JSON.stringify(event)).not.toMatch(
+      /다가가고 싶은 마음|private-error|card_id|userQuestion/,
+    );
+  }
+  expect((await coreEvents(page)).map((event) => event[1])).not.toContain(
+    "prompt_copy",
+  );
+});

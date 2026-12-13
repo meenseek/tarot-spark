@@ -77,7 +77,7 @@ registered in Kakao. It must include both the running origin and the shared URL
 origin, otherwise the KakaoTalk button stays hidden.
 
 Set the server-only `OPENAI_API_KEY` to use the fixed `gpt-6.2-sol` model with
-`reasoning.effort: "low"` through
+`reasoning.effort: "medium"` through
 OpenAI's Responses API. For subscription API credits, first
 [claim the benefit](https://developers.openai.com/api/docs/guides/chatgpt-api-credits)
 and use a project key from the linked API organization. Keep
