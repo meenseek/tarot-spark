@@ -50,6 +50,17 @@ not backfill a result that left the viewport before Analytics became ready. Use
 `topic_click` separately as topic-selector diagnostics; the default topic can
 reach `draw_start` without a topic click.
 
+Measure the Korean instant-reading path separately from prompt copying.
+Count each eligible request (`instant_reading_request`), a validated response
+(`instant_reading_success`) or an unavailable response
+(`instant_reading_unavailable`). Retries start a new request. Cancelled and
+superseded requests have no outcome. Count `instant_reading_view` once when
+the answer body first intersects a visible tab. Visibility does not prove
+that someone read the answer. Require uninterrupted analytics consent from
+request to event. Never send free text, answer text, errors, or card identities
+on these events. Missing rows are unknown. Compare event counts and sessions
+independently before inferring any ordered conversion.
+
 Review sharing separately:
 
 `share_click` -> one `share_result`

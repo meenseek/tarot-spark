@@ -31,6 +31,7 @@ type ReadingResultProps = {
   readonly hasUserContext: boolean;
   readonly instagramImageStatus: InstagramImageStatus;
   readonly instantReading: InstantReading | undefined;
+  readonly onInstantReadingView?: (() => void) | undefined;
   readonly instantReadingEnabled: boolean;
   readonly instantReadingQuestionAvailable: boolean;
   readonly instantReadingStatus: InstantReadingStatus;
@@ -64,6 +65,7 @@ export function ReadingResult({
   instagramImageStatus,
   instantReading,
   instantReadingEnabled,
+  onInstantReadingView,
   instantReadingQuestionAvailable,
   instantReadingStatus,
   contextNotice,
@@ -251,6 +253,7 @@ export function ReadingResult({
               actionRef={instantActionRef}
               copy={copy.instantReading}
               reading={instantReading}
+              onView={onInstantReadingView}
               status={instantReadingStatus}
             />
           )}

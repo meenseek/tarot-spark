@@ -10,7 +10,14 @@ import type { Locale } from "@/i18n/config";
 import type { PublicQuestionId } from "@/features/reading-questions/registry";
 import type { ReadingUrlAttribution } from "./reading-state";
 
+export type InstantReadingEventName =
+  | "instant_reading_request"
+  | "instant_reading_success"
+  | "instant_reading_unavailable"
+  | "instant_reading_view";
+
 export type AnalyticsEventName =
+  | InstantReadingEventName
   | "topic_click"
   | "draw_start"
   | "card_selected"
@@ -55,16 +62,16 @@ type DrawAnalyticsContext = ReadingAnalyticsContext & {
   readonly question_id?: PublicQuestionId;
 };
 
-type AnalyticsEventPayloads = {
+type ResultPayload = DrawAnalyticsContext & { readonly card_count: number };
+
+type AnalyticsEventPayloads = Record<InstantReadingEventName, ResultPayload> & {
   readonly topic_click: ReadingAnalyticsContext;
   readonly draw_start: DrawAnalyticsContext;
   readonly card_selected: DrawAnalyticsContext & {
     readonly card_order: number;
     readonly card_id: TarotCardId;
   };
-  readonly result_view: DrawAnalyticsContext & {
-    readonly card_count: number;
-  };
+  readonly result_view: ResultPayload;
   readonly prompt_copy: DrawAnalyticsContext & {
     readonly card_count: number;
     readonly surface: "reading_result";
@@ -121,6 +128,24 @@ export function trackEvent<Name extends AnalyticsEventName>(
       },
     }),
   );
+}
+
+export function trackInstantReading(payload: ResultPayload) {
+  const invocation = captureAnalyticsInvocation();
+  function emit(name: InstantReadingEventName) {
+    if (isAnalyticsInvocationEligible(invocation)) trackEvent(name, payload);
+  }
+  emit("instant_reading_request");
+  let viewed = false;
+  return {
+    success: () => emit("instant_reading_success"),
+    unavailable: () => emit("instant_reading_unavailable"),
+    view() {
+      if (viewed) return;
+      viewed = true;
+      emit("instant_reading_view");
+    },
+  };
 }
 
 export function runWhenAnalyticsReady(callback: () => void) {

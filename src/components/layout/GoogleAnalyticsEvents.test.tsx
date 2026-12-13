@@ -362,6 +362,43 @@ describe("GoogleAnalyticsEvents", () => {
     ]);
   });
 
+  it.each([
+    "instant_reading_request",
+    "instant_reading_success",
+    "instant_reading_unavailable",
+    "instant_reading_view",
+  ])("rejects private fields on %s", (name) => {
+    const calls = mockGtag();
+    render(<GoogleAnalyticsEvents measurementId="G-TEST1234" />);
+    const safe = {
+      locale: "ko",
+      topic_id: "love",
+      spread_id: "quick",
+      style_id: "balanced",
+      draw_style_id: "balanced",
+      card_count: 3,
+      source: "youtube",
+      campaign: "profile",
+    };
+    for (const extra of [
+      {},
+      { question_id: "unregistered" },
+      { userQuestion: "secret" },
+      { text: "private" },
+      { card_id: "fool" },
+      { error: "provider" },
+    ]) {
+      window.dispatchEvent(
+        new CustomEvent("tarot_spark_event", {
+          detail: { name, payload: { ...safe, ...extra } },
+        }),
+      );
+    }
+    expect(calls.filter((entry) => entry[1] === name)).toEqual([
+      ["event", name, withPageMetadata(safe)],
+    ]);
+  });
+
   it("accepts only complete allowlisted attribution", () => {
     const calls = mockGtag();
     const payload = {

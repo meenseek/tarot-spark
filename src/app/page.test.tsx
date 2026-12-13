@@ -517,6 +517,59 @@ describe("Home", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it.each(["visible", "revoked", "late consent", "no observer", "unmounted"])(
+    "counts instant results only once in their original consent session (%s)",
+    async (mode) => {
+      process.env["TAROT_INSTANT_READING_ENABLED"] = "true";
+      const pending = Promise.withResolvers<Response>();
+      vi.spyOn(globalThis, "fetch").mockReturnValueOnce(pending.promise);
+      const dispatch = vi.spyOn(window, "dispatchEvent");
+      const names = () =>
+        dispatch.mock.calls.flatMap(([event]) =>
+          event instanceof CustomEvent &&
+          event.type === "tarot_spark_event" &&
+          String(event.detail.name).startsWith("instant_reading_")
+            ? [event.detail.name]
+            : [],
+        );
+      if (mode !== "late consent") announceAnalyticsReady();
+      const { unmount } = render(<TarotExperience locale="ko" />);
+      fireEvent.click(screen.getByRole("button", { name: "카드 3장 뽑기" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "AI에게 바로 질문하기" }),
+      );
+      if (mode === "no observer")
+        vi.stubGlobal("IntersectionObserver", undefined);
+      if (mode === "revoked") clearAnalyticsReady();
+      if (mode === "revoked" || mode === "late consent")
+        announceAnalyticsReady();
+      if (mode === "unmounted") unmount();
+      await act(async () =>
+        pending.resolve(Response.json(createValidInstantReading())),
+      );
+      const expected =
+        mode === "late consent" ? [] : ["instant_reading_request"];
+      if (mode === "visible" || mode === "no observer")
+        expected.push("instant_reading_success");
+      setReadingResultIntersection(false);
+      expect(names()).toEqual(expected);
+      const visibility = vi
+        .spyOn(document, "visibilityState", "get")
+        .mockReturnValue("hidden");
+      setReadingResultIntersection(true);
+      expect(names()).toEqual(expected);
+      visibility.mockReturnValue("visible");
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(names()).toEqual(expected);
+      setReadingResultIntersection(false);
+      for (const observer of testIntersectionObservers) observer.emit(true, 0);
+      expect(names()).toEqual(expected);
+      setReadingResultIntersection(true);
+      if (mode === "visible") expected.push("instant_reading_view");
+      expect(names()).toEqual(expected);
+    },
+  );
+
   it("keeps the prompt fallback when an instant reading is unavailable", async () => {
     process.env["TAROT_INSTANT_READING_ENABLED"] = "true";
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -2613,9 +2666,9 @@ class TestIntersectionObserver {
     this.targets.delete(target);
   }
 
-  emit(isIntersecting: boolean) {
+  emit(isIntersecting: boolean, ratio = isIntersecting ? 1 : 0) {
     const entries = [...this.targets].map((target) => ({
-      intersectionRatio: isIntersecting ? 1 : 0,
+      intersectionRatio: ratio,
       isIntersecting,
       target,
     })) as IntersectionObserverEntry[];
