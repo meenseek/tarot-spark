@@ -20,7 +20,7 @@ const themedSourceFiles = [
   "src/features/relationship-flow/RelationshipFlowLanding.tsx",
   "src/features/relationship-questions/RelationshipQuestionExplorer.tsx",
   "src/features/tarot-reading/TarotExperienceClient.tsx",
-  "src/features/tarot-reading/components/CardSpread.tsx",
+  "src/features/tarot-reading/components/DrawDeck.tsx",
   "src/features/tarot-reading/components/CurrentPromptCustomization.tsx",
   "src/features/tarot-reading/components/InstantReadingPanel.tsx",
   "src/features/tarot-reading/components/LanguageSwitch.tsx",

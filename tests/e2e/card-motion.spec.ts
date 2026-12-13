@@ -30,7 +30,7 @@ test("uses one true two-sided flip without making cards interactive", async ({
   await page.goto("/");
   await useDeterministicDraw(page);
 
-  const firstPreparedCard = page.getByTestId("reading-card-0");
+  const firstPreparedCard = page.getByTestId("deck-preview");
   await expect(firstPreparedCard).toHaveCSS("cursor", "auto");
   await expect(firstPreparedCard.locator("button")).toHaveCount(0);
 
@@ -87,7 +87,11 @@ test("keeps the back pending and independently reveals delayed art", async ({
     if (optimizedUrl === "/cards/the-fool.jpg") await delayedArtCanFinish;
     await fulfillCardArt(route);
   });
-  await page.goto("/");
+  // The desktop preview can request the same art before the first draw.
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("button", { name: "Face-down card 1" }),
+  ).toBeEnabled();
   await useDeterministicDraw(page);
   await page.getByRole("button", { name: "Draw 3 cards" }).click();
 

@@ -87,8 +87,12 @@ for (const width of [390, 1280]) {
     await expect(page.getByTestId("instant-reading-result")).toHaveText(answer);
     expect(requests[1]?.userQuestion).toBe(question);
 
-    await editor.click();
+    await page.getByRole("button", { name: "같은 카드로 또 물어보기" }).click();
+    await expect(contextField).toBeFocused();
     await contextField.fill(revised);
+    const previous = page.getByTestId("previous-reading");
+    await previous.locator("summary").click();
+    await expect(previous.locator("p")).toHaveText(answer);
     await expect(page.getByTestId("instant-reading-result")).toHaveCount(0);
     expect(requests).toHaveLength(2);
     await ask.click();
@@ -100,6 +104,10 @@ for (const width of [390, 1280]) {
       cards: requests[0]?.cards,
     });
     expect(decodeURIComponent(page.url())).not.toContain(revised);
+    expect(JSON.stringify(requests[2])).not.toContain(answer);
+    await expect(previous.locator("p")).toHaveText(answer);
+    await page.getByTestId("redraw-action").click();
+    await expect(previous).toHaveCount(0);
   });
 }
 

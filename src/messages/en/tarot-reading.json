@@ -1,8 +1,8 @@
 {
   "instantContextNotice": "Your own question is included only when you copy the prompt.",
   "metadata": {
-    "title": "tarot-spark",
-    "description": "Draw cards for free on Tarot Spark, then copy a prompt with your question and the cards' meanings into the AI tool you already use."
+    "title": "Free Tarot Card Draw for Love & Career | Tarot Spark",
+    "description": "Pick three or six tarot cards and get a ready-to-copy prompt for your AI. Explore feelings, reconnecting, or a career choice with the same cards."
   },
   "brand": "tarot-spark",
   "heading": "Draw your cards.",
@@ -12,7 +12,7 @@
   "contextLabel": "Add your situation",
   "contextInputLabel": "Your situation or question",
   "contextOptional": "Optional",
-  "contextHelp": "Your own question is included only when you copy it to another AI. Instant reading uses only the selected topic and suggested question. It stays out of sharing and analytics. Do not include personal or company secrets.",
+  "contextHelp": "Only the copied prompt includes what you write. Leave out personal or confidential information.",
   "contextCountLabel": "{count}/{max} characters",
   "topicSelectorLabel": "What do you want to explore?",
   "topicSelectorDescription": "Draw with a broad topic, or choose a specific question below.",
@@ -40,7 +40,6 @@
   "editNextIntro": "Your previous question and settings are ready. Keep or edit them to draw new cards. You can return to your previous result until you draw.",
   "cancelEdit": "Back to previous result",
   "workspaceLabel": "Your cards and AI question",
-  "cardMarkLabel": "Decorative tarot card mark",
   "sharedReading": {
     "heading": "Someone shared a tarot-spark reading.",
     "intro": "See the cards and AI question. Copy the question or draw your own cards.",
@@ -49,7 +48,7 @@
   "instantReading": {
     "questionNotice": "When you request an instant reading, your text is sent to OpenAI. Keep personal or confidential details out.",
     "editQuestion": "Write or edit my question",
-    "editQuestionHelp": "After editing your question, you can request another reading with the same cards.",
+    "editQuestionHelp": "Ask a new question about the same cards. Include any details you need because the previous answer stays on this page.",
     "generate": "Read these cards now",
     "loading": "Reading the flow of the cards…",
     "cancel": "Cancel reading",
@@ -60,7 +59,10 @@
     "entryIntro": "Draw your cards and read an AI interpretation here.",
     "available": "This topic supports an instant reading here.",
     "unsupportedTopic": "Instant readings are not available for this topic. Copy the prompt and ask your usual AI.",
-    "koreanOnly": "Instant readings are currently available in Korean only. Copy the prompt and ask your usual AI."
+    "koreanOnly": "Instant readings are currently available in Korean only. Copy the prompt and ask your usual AI.",
+    "ready": "Read my cards",
+    "previous": "See my previous reading",
+    "follow": "Ask again with these cards"
   },
   "promptReady": "Your prompt for an AI tool is ready.",
   "promptContextIncluded": "Your situation is included in the prompt.",
@@ -99,6 +101,25 @@
   "socialImageAlt": "Share image with three celestial tarot cards and the tarot-spark name",
   "shareTitle": "tarot-spark reading",
   "shareText": "{topicLabel} tarot prompt: {cardNames}",
-  "placeholderCardName": "Ready",
-  "editLocaleNotice": "Changing language cancels these edits and returns to your previous result."
+  "editLocaleNotice": "Changing language cancels these edits and returns to your previous result.",
+  "deck": {
+    "choose": "Pick cards or draw at once",
+    "card": "Face-down card",
+    "order": "Selection order",
+    "undo": "Tap again to undo",
+    "ready": "Ready to turn them over?",
+    "reveal": "Reveal my cards",
+    "fill": "Draw the rest for me",
+    "contact": "Reach out?",
+    "feelings": "Their view",
+    "browse": "Explore 30 love tarot questions",
+    "sample": "Tarot Spark deck preview",
+    "silence": "Silences",
+    "manager": "My manager",
+    "move": "Move on?",
+    "interview": "Interviews",
+    "priority": "Priorities",
+    "focus": "My energy",
+    "delay": "What stalls me?"
+  }
 }

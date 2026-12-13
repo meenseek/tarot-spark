@@ -31,6 +31,7 @@ type ReadingResultProps = {
   readonly hasUserContext: boolean;
   readonly instagramImageStatus: InstagramImageStatus;
   readonly instantReading: InstantReading | undefined;
+  readonly previousReading?: InstantReading | undefined;
   readonly onInstantReadingView?: (() => void) | undefined;
   readonly instantReadingEnabled: boolean;
   readonly instantReadingQuestionAvailable: boolean;
@@ -64,6 +65,7 @@ export function ReadingResult({
   hasUserContext,
   instagramImageStatus,
   instantReading,
+  previousReading,
   instantReadingEnabled,
   onInstantReadingView,
   instantReadingQuestionAvailable,
@@ -130,6 +132,18 @@ export function ReadingResult({
     instantReadingEnabled &&
     (!hasUserContext || instantReadingQuestionAvailable);
 
+  const copyButton = (
+    <Button
+      className={askFirst ? "ts-secondary-action" : "ts-primary-action"}
+      onClick={onCopyPrompt}
+      {...(askFirst
+        ? { tone: "neutral" as const, variant: "outline" as const }
+        : {})}
+      type="button"
+    >
+      {copy.copyPrompt}
+    </Button>
+  );
   return (
     <div className="grid gap-4">
       {cards.length > 0 ? (
@@ -145,7 +159,9 @@ export function ReadingResult({
               className="font-ts-display text-xl font-semibold text-ts-ink [&:lang(ko)]:break-keep"
               id="prompt-ready-heading"
             >
-              {copy.promptReady}
+              {instantReadingEnabled
+                ? copy.instantReading.ready
+                : copy.promptReady}
             </h2>
             <ol className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-ts-action">
               {cards.map(({ card }, index) => (
@@ -182,18 +198,7 @@ export function ReadingResult({
             )}
             {instantReadingQuestionAvailable && currentCustomization}
             <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
-              <Button
-                className={
-                  askFirst ? "ts-secondary-action" : "ts-primary-action"
-                }
-                onClick={onCopyPrompt}
-                {...(askFirst
-                  ? { tone: "neutral" as const, variant: "outline" as const }
-                  : {})}
-                type="button"
-              >
-                {copy.copyPrompt}
-              </Button>
+              {!instantReadingQuestionAvailable && copyButton}
               {canAsk && (
                 <Button
                   aria-describedby={
@@ -223,6 +228,7 @@ export function ReadingResult({
                       : copy.instantReading.generate}
                 </Button>
               )}
+              {instantReadingQuestionAvailable && copyButton}
             </div>
           </section>
 
@@ -256,6 +262,19 @@ export function ReadingResult({
               onView={onInstantReadingView}
               status={instantReadingStatus}
             />
+          )}
+          {instantReadingQuestionAvailable && previousReading && (
+            <details
+              data-testid="previous-reading"
+              className="rounded-ts-control border border-ts-divider p-3"
+            >
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-ts-action">
+                {copy.instantReading.previous}
+              </summary>
+              <p className="whitespace-pre-wrap text-base leading-8 [overflow-wrap:anywhere]">
+                {previousReading.text}
+              </p>
+            </details>
           )}
           {resultActions}
           {!instantReadingQuestionAvailable && currentCustomization}

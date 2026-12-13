@@ -161,6 +161,70 @@ describe("Home", () => {
     ).toBeTruthy();
   });
 
+  it("uses the chosen shuffled positions in order and fills only the missing cards", () => {
+    render(<Home />);
+    const random = vi.spyOn(Math, "random").mockReturnValue(0);
+    const deck = within(screen.getByTestId("draw-deck"));
+    const pick = (index: number) =>
+      fireEvent.click(
+        deck.getByRole("button", { name: "Face-down card " + index }),
+      );
+    pick(2);
+    pick(5);
+    pick(2);
+    pick(7);
+    expect(window.location.search).not.toContain("cards=");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Draw the rest for me" }),
+    );
+    expect(new URLSearchParams(window.location.search).get("cards")).toBe(
+      "the-emperor,the-lovers,the-fool",
+    );
+    random.mockRestore();
+  });
+
+  it("restores the last answer locally after a failed or cancelled new question and clears it on redraw", async () => {
+    process.env["TAROT_INSTANT_READING_ENABLED"] = "true";
+    process.env["TAROT_INSTANT_READING_QUESTION_ENABLED"] = "true";
+    const answer = createValidInstantReading();
+    const pending = Promise.withResolvers<Response>();
+    const provider = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(Response.json(answer))
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(Response.json({}, { status: 503 }));
+    render(<TarotExperience locale="ko" />);
+    fireEvent.click(screen.getByRole("button", { name: "카드 3장 뽑기" }));
+    const ask = () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: "AI에게 바로 질문하기" }),
+      );
+    ask();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "같은 카드로 또 물어보기" }),
+    );
+    const editor = screen.getByRole("textbox", { name: /상황이나 궁금한 점/ });
+    expect(editor).toHaveFocus();
+    const second = "그 사람은 다음 만남을 어떻게 생각할까?";
+    fireEvent.change(editor, { target: { value: second } });
+    const previous = screen.getByTestId("previous-reading");
+    expect(previous.textContent).toContain(answer.text);
+    expect(provider).toHaveBeenCalledTimes(1);
+    ask();
+    fireEvent.click(screen.getByRole("button", { name: "해석 취소하기" }));
+    expect(provider.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
+    expect(previous).toBeInTheDocument();
+    ask();
+    await screen.findByRole("button", { name: "다시 시도하기" });
+    expect(previous.textContent).toContain(answer.text);
+    const body = JSON.parse(String(provider.mock.calls[2]?.[1]?.body));
+    expect(body.userQuestion).toBe(second);
+    expect(JSON.stringify(body)).not.toContain(answer.text.slice(0, 15));
+    expect(decodeURIComponent(window.location.href)).not.toContain(second);
+    fireEvent.click(screen.getByTestId("redraw-action"));
+    expect(screen.queryByTestId("previous-reading")).not.toBeInTheDocument();
+  });
+
   it("groups the stable reading topics in one labeled native select", () => {
     render(<Home />);
 

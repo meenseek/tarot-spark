@@ -65,9 +65,7 @@ describe("PublicPage", () => {
         name: "Worked example: The Lovers, Two of Swords, The Star",
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Alternative A: trust is rebuilding/i),
-    ).toBeVisible();
+    expect(screen.getByText(/There is room to rebuild trust/i)).toBeVisible();
     expect(screen.getByText(/What to check:/i)).toBeVisible();
     expect(
       screen.getByText(/Tarot interpretations are not evidence of facts/i),
@@ -107,51 +105,35 @@ describe("PublicPage", () => {
     expect(
       screen.getByText(/가장 강한 상징적 답이 현실 확인보다 먼저/i),
     ).toBeVisible();
-    expect(
-      screen.getByText(/두 해석을 버리고 질문을 다시 엽니다/i),
-    ).toBeVisible();
+    expect(screen.getByText(/완드 9의 지친 마음까지 살피면/i)).toBeVisible();
   });
 
   it.each([
     {
       locale: "en" as const,
-      answer:
-        /^What the cards suggest: rather than predicting a ruined future/i,
-      material: /^Interpretation material: The Tower means disruption/i,
+      answer: /^The cards suggest that your next attempt/i,
+      material: /^The Tower captures the shock/i,
       formula: /Say what you want to know.*stay with that question/i,
-      feedbackCheck: /^What to check: ask for one round of feedback/i,
-      feedbackRevision:
-        /^When to reconsider: if the feedback identifies a preparation gap.*role requirement that conflicts with your needs/i,
+      feedbackCheck: /^Ask for feedback on one part/i,
     },
     {
       locale: "ko" as const,
-      answer: /^카드가 시사하는 답: 이번 실패가 미래를 정한다기보다/i,
-      material: /^해석 재료: 탑은 재난의 예고가 아니라/i,
+      answer: /^이번 결과가 계속 반복될 흐름/u,
+      material: /^탑은 믿고 있던 계획이/u,
       formula: /무엇이 궁금한지 먼저 말하고/u,
-      feedbackCheck:
-        /^직접 확인할 일: 지원서나 작업물에 대한 피드백을 한 번 받고/u,
-      feedbackRevision:
-        /^해석을 다시 볼 때: 피드백에서 준비의 빈틈이 보이면.*내 필요와 맞지 않는 역할 조건이 드러나면/u,
+      feedbackCheck: /^지원서나 면접에서 한 가지를 골라/u,
     },
   ])(
     "answers the $locale question-guide example before explaining card meanings",
-    ({
-      locale,
-      answer,
-      material,
-      formula,
-      feedbackCheck,
-      feedbackRevision,
-    }) => {
+    ({ locale, answer, material, formula, feedbackCheck }) => {
       render(
         <PublicPage locale={locale} pageId="how-to-ask-tarot-questions" />,
       );
-
       const answerParagraph = screen.getByText(answer);
       const materialParagraph = screen.getByText(material);
       expect(screen.getByText(formula)).toBeVisible();
       expect(screen.getByText(feedbackCheck)).toBeVisible();
-      expect(screen.getByText(feedbackRevision)).toBeVisible();
+      expect(screen.queryByText(/^(Unknown|모르는 점):/u)).toBeNull();
       expect(answerParagraph).toBeVisible();
       expect(
         answerParagraph.compareDocumentPosition(materialParagraph) &
@@ -183,6 +165,7 @@ describe("PublicPage", () => {
     expect(
       screen.getByRole("heading", { name: "가이드가 지키는 기준" }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/질문을 복사해.*버튼이 보이면/u)).toBeVisible();
     expect(screen.getByText(/질문에 먼저 답하고.*한 이야기/u)).toBeVisible();
     expect(
       screen.queryByText(/비배타적|비완전|독립적인 중단 조건|콘텐츠 판/),

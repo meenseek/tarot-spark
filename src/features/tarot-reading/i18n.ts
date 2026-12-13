@@ -34,6 +34,26 @@ export type TarotReadingMessages = {
   readonly selectedQuestionFocusLabel: string;
   readonly clearQuestionLabel: string;
   readonly cardCountLabel: string;
+  readonly deck: {
+    readonly choose: string;
+    readonly card: string;
+    readonly order: string;
+    readonly undo: string;
+    readonly ready: string;
+    readonly reveal: string;
+    readonly fill: string;
+    readonly contact: string;
+    readonly feelings: string;
+    readonly silence: string;
+    readonly manager: string;
+    readonly move: string;
+    readonly interview: string;
+    readonly priority: string;
+    readonly focus: string;
+    readonly delay: string;
+    readonly browse: string;
+    readonly sample: string;
+  };
   readonly drawButton: string;
   readonly drawStatus: string;
   readonly resultHeading: string;
@@ -48,13 +68,15 @@ export type TarotReadingMessages = {
   readonly editLocaleNotice: string;
   readonly cancelEdit: string;
   readonly workspaceLabel: string;
-  readonly cardMarkLabel: string;
   readonly sharedReading: {
     readonly heading: string;
     readonly intro: string;
     readonly createOwn: string;
   };
   readonly instantReading: {
+    readonly ready: string;
+    readonly previous: string;
+    readonly follow: string;
     readonly generate: string;
     readonly questionNotice: string;
     readonly editQuestion: string;
@@ -108,7 +130,6 @@ export type TarotReadingMessages = {
   readonly socialImageAlt: string;
   readonly shareTitle: string;
   readonly shareText: string;
-  readonly placeholderCardName: string;
 };
 
 export type TarotReadingCopy = Omit<TarotReadingMessages, "metadata">;
@@ -125,7 +146,6 @@ export function getTarotReadingCopy(locale: Locale): TarotReadingCopy {
     brand: copy.brand,
     cardCountLabel: copy.cardCountLabel,
     cardDetails: copy.cardDetails,
-    cardMarkLabel: copy.cardMarkLabel,
     copiedUrl: copy.copiedUrl,
     copyUrl: copy.copyUrl,
     copyPrompt: copy.copyPrompt,
@@ -140,6 +160,7 @@ export function getTarotReadingCopy(locale: Locale): TarotReadingCopy {
     customizeCurrentIntro: copy.customizeCurrentIntro,
     dailyQuestionLink: copy.dailyQuestionLink,
     disclaimer: copy.disclaimer,
+    deck: copy.deck,
     drawButton: copy.drawButton,
     drawStatus: copy.drawStatus,
     editNextHeading: copy.editNextHeading,
@@ -166,7 +187,6 @@ export function getTarotReadingCopy(locale: Locale): TarotReadingCopy {
     manualShareUrlLabel: copy.manualShareUrlLabel,
     moneyDisclaimer: copy.moneyDisclaimer,
     personalizationHeading: copy.personalizationHeading,
-    placeholderCardName: copy.placeholderCardName,
     promptReady: copy.promptReady,
     promptContextIncluded: copy.promptContextIncluded,
     promptCopySuccess: copy.promptCopySuccess,

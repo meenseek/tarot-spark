@@ -59,7 +59,7 @@ instead of palette utilities or color literals.
 - Let the scene, gesture, landscape, and one or two card symbols carry the
   meaning. Do not place card names, numerals, captions, logos, or UI text inside
   the illustration.
-- Use the shared full-frame card back only while current art loads. Every one
+- Use the shared back for face-down choices and while art loads. Every one
   of the 78 stable card ids maps to one approved `/cards/` illustration in
   the active release. A load failure exposes retry UI and never substitutes a
   typographic or glyph card front.
@@ -119,12 +119,9 @@ the number or order of its DOM wrappers.
 
 - Use at most one filled primary action in one task region. A region is a
   visually bounded form, result panel, or call-to-action section.
-- In an enabled Korean relationship/career generator result without direct
-  context, instant reading is the single filled primary in the action group
-  after the card overview. Keep prompt copy secondary. For other locales,
-  shared results, ineligible topics
-  and feature-off operation, keep prompt copy primary. Generation always
-  requires an explicit click; copying must never request a reading.
+- In eligible Korean results, make instant reading primary if it can use
+  the current question. Otherwise make copy primary. Generation always
+  requires an explicit click. Copying never requests a reading.
 - Use secondary or text-link treatment for repeated catalog choices, locale
   controls, disclosures, navigation, and supporting actions.
 - Do not use blush fill or a two-pixel action border to make an optional panel
@@ -177,23 +174,26 @@ the number or order of its DOM wrappers.
   Selecting a question may adjust the broad topic to match; clearing only the
   question keeps that adjusted topic. Close the question picker and return
   focus to its summary after either action.
-- Show optional question or situation text in setup, before the suggested-question
-  picker. Explain before drawing that it is included only in a prompt copied to
-  another AI, never in instant reading, analytics or shares. Keep the committed
-  text editable in the result's copy-context disclosure, with only one input
-  mounted at a time. Preserve the existing locale handoff and next-draw cancel
-  behavior. Use four initial rows and allow resizing at narrow widths.
+- Offer three localized shortcuts from the selected area's question catalog.
+  Show the full selected question before the draw. Pressing its shortcut
+  again clears the question and keeps the current topic.
+- Offer seven face-down cards in one row. Reveal picks in selection order,
+  allow undo before reveal and let the draw button fill the remaining slots
+  without duplicates. Changing the spread starts a fresh hand.
+- Keep a single optional situation field before the full question picker.
+  Explain how the text is used before entry and preserve locale handoff and
+  next-draw cancellation. Keep four initial rows and allow resizing.
 - Put card count in a native disclosure, closed by default. Show the selected
   spread in its summary. Retain two-column radio choices with at least 48px
   targets. The default draw works without opening the disclosure.
 - Keep the suggested-question catalog in its own disclosure so direct writing,
   inspiration and optional settings are distinct choices rather than mandatory
   steps.
-- Show the labeled start of setup on entry. Keep one draw action directly after
-  the optional direct question and any topic-specific disclaimer, above the
-  suggested-question and settings disclosures. At 390 × 844 the default draw
-  action should fit in the first viewport. Keep a normal scrolling path at
-  smaller heights; do not overlay the form.
+- Show the topic, shortcuts, deck and one draw action above the optional
+  text field and disclosures. Keep the full default draw action visible at
+  360 × 740 and 390 × 844 without an overlay. Allow normal scrolling on
+  shorter screens. The desktop example shows labeled sample artwork and
+  never represents the upcoming draw.
 - Mount larger 5:7 artwork only while card details are open: 140px on narrow
   screens and 180px from 640px. Synchronize with restored disclosure state,
   reuse loading and retry behavior, and do not replay the reveal.
@@ -205,13 +205,13 @@ the number or order of its DOM wrappers.
   the next draw shows only its choices and focuses its heading. Preserve the
   committed result in state; cancelling discards the draft, restores the result
   and trigger focus, and does not replay the card reveal.
-- Put same-settings redraw and question/settings edits before all optional
-  result disclosures. Place them right after the copy/AI actions and their
-  feedback, or directly after the answer when an instant reading succeeds.
-  Make redraw primary after a successful instant reading without direct context
-  and supporting otherwise. Redraw keeps the committed settings without calling
-  AI automatically. Keep question and settings edits secondary and staged so
-  cancelling does not replace the prior result.
+- After a successful reading, prioritize asking again with the same cards
+  when custom questions are enabled. Open and focus the editor. Editing
+  keeps one previous answer in memory for this spread, including through
+  a failed or cancelled request. Never send it with the new question.
+  A new draw clears the previous answer and never calls AI automatically.
+  Where questions are unavailable and no direct context was entered,
+  prioritize same-settings redraw. Keep next-draw edits secondary.
 - Keep preset-question changes inside the next-draw draft so cancelling restores
   the committed result and private context. Do not use catalog navigation as a
   draft control. Locale navigation uses the committed result and may discard an
@@ -224,11 +224,11 @@ the number or order of its DOM wrappers.
 - Fit each overview frame inside its own column. Use at most 80px of art below
   640px and 112px above it, shrinking in narrow columns while retaining the 5:7
   ratio and keeping retry controls inside the frame.
-- Keep the same action labels and positions when direct context exists. Make
-  copy primary and explain that the typed question is only included when
-  copied. Never submit that text to instant reading. Keep the notice's space
-  stable when private context is restored so a result control cannot move while
-  being pressed. Hide the notice when no private context exists.
+- On eligible Korean results with custom questions enabled, explain that
+  the typed text goes to OpenAI on an explicit reading request. Otherwise
+  include it only in the copied prompt and make copy primary when text
+  exists. Exclude it from shares and analytics in every mode. Reserve
+  notice space so restored text does not move controls under a pointer.
 - Place the action group before the generated prompt, details, sharing options,
   and shared-reading creation. Keep the same copy action available when instant
   reading fails; do not add a second recovery copy control.
