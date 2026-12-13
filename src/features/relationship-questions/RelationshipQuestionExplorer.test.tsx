@@ -69,24 +69,12 @@ describe("RelationshipQuestionExplorer", () => {
       ),
     ).toBeVisible();
     expect(
-      screen.getByText(
-        "카드 뜻: 달의 불확실성, 소드 에이스의 분명한 대화, 펜타클 2의 조율을 함께 읽습니다. 이 뜻이 두 사람의 실제 생각을 증명하지는 않습니다.",
-      ),
+      screen.getByText(/상대는 당신을 좀 더 속을 알고 싶은 사람으로/u),
     ).toBeVisible();
     expect(
-      screen.getAllByText(/상대가 나를 어떻게 보고, 내가 상대를 어떻게 보고/)
-        .length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(/서로의 기대를 확신하지 못해 조심스러울 수 있습니다/)
-        .length,
-    ).toBeGreaterThan(0);
-    expect(screen.getByText(/두 해석의 범위:/)).toBeVisible();
-    expect(
-      screen.getByText(/두 해석을 버리고 질문을 다시 엽니다/),
+      screen.getByText(/거절하거나 답이 없다면 더 묻지 말고/u),
     ).toBeVisible();
-    expect(screen.getByText(/해석을 다시 볼 때:/)).toBeVisible();
-    expect(screen.getByText(/성찰 질문:/)).toBeVisible();
+    expect(screen.queryByText(/모르는 점:|대안 [AB]:/u)).toBeNull();
 
     expect(catalog.categories).toHaveLength(7);
     expect(catalog.questions).toHaveLength(30);
@@ -112,15 +100,9 @@ describe("RelationshipQuestionExplorer", () => {
         "After drawing three cards, copy the finished prompt and paste it into an AI tool you use. Names and personal details are not put in the link.",
       ),
     ).toBeVisible();
-    expect(
-      screen.getAllByText(
-        /how might the other person see me, and how might I see them/,
-      ).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(/uncertainty about expectations keeps them cautious/)
-        .length,
-    ).toBeGreaterThan(0);
+    expect(screen.getByText(/They may see you as someone/i)).toBeVisible();
+    expect(screen.getByText(/If they decline or don’t reply/i)).toBeVisible();
+    expect(screen.queryByText(/Unknown:|Alternative [AB]:/iu)).toBeNull();
   });
 
   it("keeps the mutual-view example focused on reciprocal views, not added attraction", () => {
@@ -141,22 +123,25 @@ describe("RelationshipQuestionExplorer", () => {
     expect(enExample).toMatch(/I see them/iu);
     expect(enExample).toMatch(/expectations/iu);
     expect(enExample).not.toMatch(/attraction|romantic interest/iu);
-    expect(ko.workedExampleItems[1]).toMatch(/^카드가 시사하는 답:/u);
-    expect(en.workedExampleItems[1]).toMatch(/^What the cards suggest:/u);
+    expect(ko.workedExampleItems[0]).toMatch(/^상대는 당신을.*당신은 상대를/u);
+    expect(en.workedExampleItems[0]).toMatch(
+      /^They may see you.*You seem to see them/u,
+    );
   });
 
-  it("keeps the question-first method and preserves a two-view example", () => {
+  it("connects all three cards to both perspectives and a concrete invitation", () => {
     const ko = getRelationshipQuestionExplorerShellCopy("ko");
     const en = getRelationshipQuestionExplorerShellCopy("en");
-
     expect(ko.methodSteps[3]).toMatch(/질문에 먼저 답하고.*한 이야기/u);
-    expect(ko.workedExampleItems[9]).toMatch(
-      /두 사람이 말한 기대가 서로 비슷하고 이후 행동도 그 말과 맞으면/u,
-    );
     expect(en.methodSteps[3]).toMatch(/answer.*first.*one natural story/iu);
-    expect(en.workedExampleItems[9]).toMatch(
-      /both people describe similar expectations and later act in line with them/iu,
+    const korean = ko.workedExampleItems.join(" ");
+    const english = en.workedExampleItems.join(" ");
+    expect(korean).toMatch(/달이.*소드 에이스.*펜타클 2.*너는 어때/u);
+    expect(english).toMatch(
+      /The Moon.*Ace of Swords.*Two of Pentacles.*What works for you/u,
     );
+    expect(korean).not.toMatch(/확정할 수 없|증명하지는 않|알 수 없/u);
+    expect(english).not.toMatch(/cannot establish|do not prove|cannot know/iu);
   });
 
   it("publishes canonical and alternate metadata for both locales", () => {
