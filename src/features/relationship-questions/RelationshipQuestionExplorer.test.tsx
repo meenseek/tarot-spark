@@ -69,7 +69,9 @@ describe("RelationshipQuestionExplorer", () => {
       ),
     ).toBeVisible();
     expect(
-      screen.getByText(/상대는 당신을 좀 더 속을 알고 싶은 사람으로/u),
+      screen.getByText(
+        /그 사람 눈에 당신은 속마음을 좀처럼 드러내지 않는 사람/u,
+      ),
     ).toBeVisible();
     expect(
       screen.getByText(/거절하거나 답이 없다면 더 묻지 말고/u),
@@ -117,13 +119,15 @@ describe("RelationshipQuestionExplorer", () => {
 
     expect(koExample).toMatch(/상대가 나를 어떻게 보고/u);
     expect(koExample).toMatch(/내가 상대를 어떻게 보고/u);
-    expect(koExample).toMatch(/기대/u);
+    expect(koExample).toMatch(/같은 침묵도 다르게 느껴져요/u);
     expect(koExample).not.toMatch(/호감|연애적 끌림/u);
     expect(enExample).toMatch(/other person see me/iu);
     expect(enExample).toMatch(/I see them/iu);
     expect(enExample).toMatch(/expectations/iu);
     expect(enExample).not.toMatch(/attraction|romantic interest/iu);
-    expect(ko.workedExampleItems[0]).toMatch(/^상대는 당신을.*당신은 상대를/u);
+    expect(ko.workedExampleItems[0]).toMatch(
+      /^그 사람 눈에 당신은.*당신 눈엔 그 사람이/u,
+    );
     expect(en.workedExampleItems[0]).toMatch(
       /^They may see you.*You seem to see them/u,
     );
@@ -136,7 +140,9 @@ describe("RelationshipQuestionExplorer", () => {
     expect(en.methodSteps[3]).toMatch(/answer.*first.*one natural story/iu);
     const korean = ko.workedExampleItems.join(" ");
     const english = en.workedExampleItems.join(" ");
-    expect(korean).toMatch(/달이.*소드 에이스.*펜타클 2.*너는 어때/u);
+    expect(korean).toMatch(
+      /달 아래.*소드 에이스.*펜타클 2.*저녁엔 통화할 수 있어/u,
+    );
     expect(english).toMatch(
       /The Moon.*Ace of Swords.*Two of Pentacles.*What works for you/u,
     );

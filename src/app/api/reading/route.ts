@@ -16,7 +16,9 @@ export const maxDuration = 60;
 const noStoreHeaders = {
   "Cache-Control": "no-store",
 } as const;
-const maximumRequestBytes = 4_096;
+// Two deep answers, three questions and the draw, including JSON escaping.
+const maxConversationBytes = 40_960;
+const maxDrawBytes = 4_096;
 const requestReadTimeoutMs = 5_000;
 
 export async function POST(request: Request) {
@@ -33,6 +35,10 @@ export async function POST(request: Request) {
     return jsonResponse({ code: "invalid-request" }, 415);
   }
 
+  const allowQuestions = isInstantReadingQuestionEnabled();
+  const maximumRequestBytes = allowQuestions
+    ? maxConversationBytes
+    : maxDrawBytes;
   const declaredLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(declaredLength) && declaredLength > maximumRequestBytes) {
     return jsonResponse({ code: "invalid-request" }, 413);
@@ -66,10 +72,7 @@ export async function POST(request: Request) {
   }
 
   const readingRequest = parseInstantReadingRequest(value);
-  if (
-    !readingRequest ||
-    (readingRequest.userQuestion && !isInstantReadingQuestionEnabled())
-  ) {
+  if (!readingRequest || (readingRequest.userQuestion && !allowQuestions)) {
     return jsonResponse({ code: "invalid-request" }, 400);
   }
 

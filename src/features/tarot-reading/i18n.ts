@@ -77,6 +77,8 @@ export type TarotReadingMessages = {
     readonly ready: string;
     readonly previous: string;
     readonly follow: string;
+    readonly followNotice: string;
+    readonly startFresh: string;
     readonly generate: string;
     readonly questionNotice: string;
     readonly editQuestion: string;
@@ -127,6 +129,7 @@ export type TarotReadingMessages = {
   readonly disclaimer: string;
   readonly languageSwitchLabel: string;
   readonly dailyQuestionLink: string;
+  readonly dailyReturn: string;
   readonly socialImageAlt: string;
   readonly shareTitle: string;
   readonly shareText: string;
@@ -159,6 +162,7 @@ export function getTarotReadingCopy(locale: Locale): TarotReadingCopy {
     customizeCurrent: copy.customizeCurrent,
     customizeCurrentIntro: copy.customizeCurrentIntro,
     dailyQuestionLink: copy.dailyQuestionLink,
+    dailyReturn: copy.dailyReturn,
     disclaimer: copy.disclaimer,
     deck: copy.deck,
     drawButton: copy.drawButton,

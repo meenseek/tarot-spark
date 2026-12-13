@@ -84,7 +84,7 @@ describe("PublicPage", () => {
     expect(
       screen.getByRole("heading", { name: "전체 예시: 탑, 펜타클 8, 절제" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/서로 다른 필요를/i)).toBeVisible();
+    expect(screen.getByText(/절제까지 이어지니/i)).toBeVisible();
     expect(
       screen.getByText(/이 카드들이.*궁금한 점.*이야기를 자연스럽게/u),
     ).toBeVisible();
@@ -105,7 +105,9 @@ describe("PublicPage", () => {
     expect(
       screen.getByText(/가장 강한 상징적 답이 현실 확인보다 먼저/i),
     ).toBeVisible();
-    expect(screen.getByText(/완드 9의 지친 마음까지 살피면/i)).toBeVisible();
+    expect(
+      screen.getByText(/추가 작업을 나누는 기준에 둘 다 동의할 수 있느냐/i),
+    ).toBeVisible();
   });
 
   it.each([
@@ -118,8 +120,8 @@ describe("PublicPage", () => {
     },
     {
       locale: "ko" as const,
-      answer: /^이번 결과가 계속 반복될 흐름/u,
-      material: /^탑은 믿고 있던 계획이/u,
+      answer: /^이번처럼 계속 막히진 않을 것 같아요/u,
+      material: /^탑을 보면 그동안 믿고/u,
       formula: /무엇이 궁금한지 먼저 말하고/u,
       feedbackCheck: /^지원서나 면접에서 한 가지를 골라/u,
     },

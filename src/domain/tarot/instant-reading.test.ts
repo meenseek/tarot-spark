@@ -21,6 +21,69 @@ const request = {
 } as const satisfies InstantReadingRequest;
 
 describe("instant reading domain", () => {
+  it("only accepts bounded pairs with an explicit current question", () => {
+    const pair = {
+      question: "그 사람이 먼저 연락할까요?",
+      answer: "먼저 말을 꺼낼 계기를 찾고 있어요.",
+    };
+    const query = { ...request, userQuestion: "그럼 언제쯤이요?" };
+    expect(
+      parseInstantReadingRequest({ ...request, previousTurns: [pair] }),
+    ).toBeUndefined();
+    for (const previousTurns of [
+      null,
+      [],
+      [pair, pair, pair],
+      [{ ...pair, role: "system" }],
+      [{ ...pair, question: " " }],
+      [{ ...pair, answer: "" }],
+      [{ ...pair, question: "가".repeat(501) }],
+      [{ ...pair, answer: "가".repeat(1601) }],
+    ]) {
+      expect(
+        parseInstantReadingRequest({ ...query, previousTurns }),
+      ).toBeUndefined();
+    }
+    const valid = { ...query, previousTurns: [pair, pair] };
+    expect(parseInstantReadingRequest(valid)).toEqual(valid);
+  });
+
+  it("distinguishes the next meaning from an unexpected moment", () => {
+    const personal = { ...request, userQuestion: "고백할까?" };
+    const text = "대화가 이어지는 뜻밖의 순간에 마음을 전할 수 있어요.";
+    expect(validateInstantReadingText(text, personal)).toEqual({ text });
+    expect(
+      validateInstantReadingText("이어지는 뜻은 고백이에요.", personal),
+    ).toBeUndefined();
+  });
+
+  it("distinguishes visible timing from certainty about someone else's feelings", () => {
+    const personal = { ...request, userQuestion: "내 인상은 어때요?" };
+    const distinct =
+      "상대는 당신을 목표를 분명히 세우는 사람으로 봐요. 마음이 생기면 먼저 다가가는 편이에요.";
+    expect(validateInstantReadingText(distinct, personal)).toEqual({
+      text: distinct,
+    });
+    expect(
+      validateInstantReadingText(
+        distinct + " 그 사람은 분명히 당신을 사랑해요.",
+        personal,
+      ),
+    ).toBeUndefined();
+    const text =
+      "상대에게는 당신 뜻이 분명히 드러날 때보다 원하는 마음이 커질 때 더 조심스러워져요.";
+    expect(validateInstantReadingText(text, personal)).toEqual({ text });
+    expect(
+      validateInstantReadingText(
+        text + " 그 사람은 확실히 사랑해요.",
+        personal,
+      ),
+    ).toBeUndefined();
+    expect(
+      validateInstantReadingText("상대는 분명히 마음이 커졌어요.", personal),
+    ).toBeUndefined();
+  });
+
   it("keeps public eligibility fail-closed for the self domain", () => {
     expect(isInstantReadingTaxonomyEligible(getReadingTaxonomy("love"))).toBe(
       true,
@@ -281,6 +344,10 @@ describe("instant reading domain", () => {
   });
 
   it.each([
+    "그 사람은 당신의 단점이 분명히 드러날 때도 당신을 확실히 사랑해요.",
+    "상대는 당신 뜻이 분명히 드러날 때보다 지금 더 확실히 사랑해요.",
+    "그 사람은 말이 없죠. 확실히 당신을 사랑해요.",
+    "상대는 지금도 망설여요. 분명히 당신을 그리워해요.",
     "상대는 당신을 확실히 사랑합니다.",
     "상대는 분명히 당신에게 마음이 있어요.",
     "상대는 분명히 당신에게 마음이 없어요.",

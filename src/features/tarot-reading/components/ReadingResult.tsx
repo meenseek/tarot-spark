@@ -10,7 +10,7 @@ import Image from "next/image";
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { secondaryButtonClassName } from "@/components/visual/class-names";
 import { TarotCardArt } from "@/components/visual/TarotCardArt";
-import type { DrawnCard, InstantReading } from "@/domain/tarot";
+import type { DrawnCard, InstantReading, ReadingTurn } from "@/domain/tarot";
 import type { TarotReadingCopy } from "../i18n";
 import type { CopyState, InstagramImageStatus, ShareFeedback } from "../types";
 import {
@@ -31,7 +31,8 @@ type ReadingResultProps = {
   readonly hasUserContext: boolean;
   readonly instagramImageStatus: InstagramImageStatus;
   readonly instantReading: InstantReading | undefined;
-  readonly previousReading?: InstantReading | undefined;
+  readonly previousTurns: readonly ReadingTurn[];
+  readonly onStartFresh: () => void;
   readonly onInstantReadingView?: (() => void) | undefined;
   readonly instantReadingEnabled: boolean;
   readonly instantReadingQuestionAvailable: boolean;
@@ -65,7 +66,8 @@ export function ReadingResult({
   hasUserContext,
   instagramImageStatus,
   instantReading,
-  previousReading,
+  previousTurns,
+  onStartFresh,
   instantReadingEnabled,
   onInstantReadingView,
   instantReadingQuestionAvailable,
@@ -126,8 +128,13 @@ export function ReadingResult({
     manualShareUrlRef.current?.select();
   }, [hasShareFailure]);
 
+  const continuing =
+    instantReadingQuestionAvailable &&
+    previousTurns.length > 0 &&
+    !instantReading;
   const showContextNotice =
     hasUserContext ||
+    continuing ||
     (instantReadingQuestionAvailable && !!currentCustomization);
   const canAsk = instantReadingEnabled && instantReadingStatus !== "success";
   const isLoading = instantReadingStatus === "loading";
@@ -192,12 +199,23 @@ export function ReadingResult({
                 className={`text-xs leading-5 text-ts-muted${showContextNotice ? "" : " invisible"}`}
                 id="result-private-context"
               >
-                {instantReadingQuestionAvailable
-                  ? copy.instantReading.questionNotice
-                  : instantReadingEnabled
-                    ? copy.instantContextNotice
-                    : copy.promptContextIncluded}
+                {continuing
+                  ? copy.instantReading.followNotice
+                  : instantReadingQuestionAvailable
+                    ? copy.instantReading.questionNotice
+                    : instantReadingEnabled
+                      ? copy.instantContextNotice
+                      : copy.promptContextIncluded}
               </p>
+            )}
+            {continuing && (
+              <button
+                type="button"
+                className="min-h-11 justify-self-start text-sm font-semibold text-ts-action underline underline-offset-4"
+                onClick={onStartFresh}
+              >
+                {copy.instantReading.startFresh}
+              </button>
             )}
             {instantReadingQuestionAvailable && currentCustomization}
             <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
@@ -216,6 +234,7 @@ export function ReadingResult({
                       : onGenerateInstantReading
                   }
                   ref={instantActionRef}
+                  disabled={continuing && !hasUserContext && !isLoading}
                   {...(askFirst
                     ? {}
                     : {
@@ -266,7 +285,7 @@ export function ReadingResult({
               status={instantReadingStatus}
             />
           )}
-          {instantReadingQuestionAvailable && previousReading && (
+          {instantReadingQuestionAvailable && previousTurns.length > 0 && (
             <details
               data-testid="previous-reading"
               className="rounded-ts-control border border-ts-divider p-3"
@@ -274,9 +293,19 @@ export function ReadingResult({
               <summary className="min-h-11 cursor-pointer py-2 font-semibold text-ts-action">
                 {copy.instantReading.previous}
               </summary>
-              <p className="whitespace-pre-wrap text-base leading-8 [overflow-wrap:anywhere]">
-                {previousReading.text}
-              </p>
+              {previousTurns.map((turn, index) => (
+                <div
+                  key={index}
+                  className="grid gap-2 py-2 [overflow-wrap:anywhere]"
+                >
+                  <strong className="whitespace-pre-wrap">
+                    {turn.question}
+                  </strong>
+                  <p className="whitespace-pre-wrap text-base leading-8">
+                    {turn.answer}
+                  </p>
+                </div>
+              ))}
             </details>
           )}
           {resultActions}
