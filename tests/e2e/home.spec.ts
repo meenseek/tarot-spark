@@ -5,10 +5,87 @@ test.beforeEach(async ({ context }) => {
   await rejectOptionalServices(context);
 });
 
+for (const [width, height] of [
+  [360, 740],
+  [390, 844],
+  [1280, 900],
+] as const) {
+  test(`shows the whole Korean draw action and completes a hand-picked spread at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/ko?source=threads&campaign=demo");
+    await page.evaluate(() => document.fonts.ready);
+    const draw = page.getByRole("button", { name: "카드 3장 뽑기" });
+    await expect(
+      page.getByRole("button", { name: "뒷면 카드 1" }),
+    ).toBeEnabled();
+    await page.screenshot({
+      path: test.info().outputPath("entry.png"),
+      caret: "initial",
+    });
+    await expect(draw).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId("draw-deck")).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByRole("link", { name: "연애 타로 질문 30개 보기" }),
+    ).toHaveAttribute("href", /\/ko\/relationship-tarot-questions/);
+    await page
+      .getByRole("button", { name: "먼저 연락할까?", exact: true })
+      .click();
+    await expect(page.getByTestId("draw-question")).toHaveText(
+      "내가 먼저 연락해도 될까?",
+    );
+    const pick = (index: number) =>
+      page.getByRole("button", { name: "뒷면 카드 " + index });
+    await pick(5).press("Space");
+    await pick(1).click();
+    await pick(7).click();
+    await expect(pick(2)).toBeDisabled();
+    await pick(1).click();
+    await expect(pick(2)).toBeEnabled();
+    await expect(pick(7)).toHaveAccessibleDescription("선택 순서 2");
+    await pick(2).click();
+    expect(new URL(page.url()).searchParams.has("cards")).toBe(false);
+    await page.getByRole("button", { name: "고른 카드 펼치기" }).click();
+    await expect(page.getByTestId("card-overview")).toBeVisible();
+    const params = new URL(page.url()).searchParams;
+    expect(params.get("question")).toBe("first-contact");
+    expect(params.get("campaign")).toBe("demo");
+    const ids = params.get("cards")?.split(",");
+    expect(new Set(ids).size).toBe(3);
+    await page.reload();
+    await expect(page.getByTestId("card-overview")).toBeVisible();
+    expect(
+      await page
+        .locator("[data-card-id]")
+        .evaluateAll((nodes) =>
+          nodes.map((n) => n.getAttribute("data-card-id")).slice(0, 3),
+        ),
+    ).toEqual(ids);
+  });
+}
+
+test("switching to six cards starts a fresh hand", async ({ page }) => {
+  await page.goto("/");
+  const hand = page.getByTestId("draw-deck");
+  const cards = hand.getByRole("button");
+  await cards.nth(0).click();
+  await openReadingPreferences(page);
+  await page.getByRole("radio", { name: "Deep 6-card", exact: true }).check();
+  await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "false");
+  for (let i = 0; i < 6; i++) await cards.nth(i).click();
+  await page.getByRole("button", { name: "Reveal my cards" }).click();
+  await expect(page.getByTestId("card-overview")).toBeVisible();
+  expect(
+    new Set(new URL(page.url()).searchParams.get("cards")?.split(",")).size,
+  ).toBe(6);
+});
 test("loads the app shell", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page).toHaveTitle("tarot-spark");
+  await expect(page).toHaveTitle(
+    "Free Tarot Card Draw for Love & Career | Tarot Spark",
+  );
   await expect(page.getByRole("main")).toBeVisible();
   await expect(
     page.getByRole("heading", {
@@ -41,7 +118,9 @@ test("serves stable card art and redirects the issued deck path", async ({
 test("loads Korean localized content", async ({ page }) => {
   await page.goto("/ko");
 
-  await expect(page).toHaveTitle("타로 스파크");
+  await expect(page).toHaveTitle(
+    "무료 연애 타로 · 속마음과 재회 | 타로 스파크",
+  );
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
   await expect(
     page.getByRole("heading", {
@@ -49,7 +128,9 @@ test("loads Korean localized content", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(
-    page.getByText(/카드를 뽑고, 궁금한 이야기의 AI 해석을 여기서 읽어보세요/),
+    page.getByText(
+      /가입 없이 무료로, 지금 궁금한 이야기를 AI가 바로 읽어드려요/,
+    ),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "카드 3장 뽑기" }),
@@ -783,7 +864,7 @@ test("keeps the first-time promise and draw usable at 320px", async ({
     {
       draw: "카드 3장 뽑기",
       heading: "카드를 뽑아보세요.",
-      intro: /카드를 뽑고, 궁금한 이야기의 AI 해석을 여기서 읽어보세요/,
+      intro: /가입 없이 무료로, 지금 궁금한 이야기를 AI가 바로 읽어드려요/,
       path: "/ko",
     },
   ]) {
@@ -1590,7 +1671,7 @@ test("serves every complete tarot guide at an exact localized route", async ({
       name: /과거·현재·미래를 정하지 않고 카드 세 장 읽는 법/,
     }),
   ).toBeVisible();
-  await expect(page.getByText(/대안 A: 신뢰는 회복 중이지만/)).toBeVisible();
+  await expect(page.getByText(/신뢰를 다시 쌓을 여지는 있어요/)).toBeVisible();
   await expect(
     page.getByRole("link", { name: "카드 세 장 뽑기" }),
   ).toHaveAttribute("href", "/ko?spread=quick");
@@ -1601,7 +1682,7 @@ test("serves every complete tarot guide at an exact localized route", async ({
     }),
   ).toBeVisible();
   await expect(
-    page.getByText(/Alternative A: the next direction/i),
+    page.getByText(/The Five of Cups gives you room/i),
   ).toBeVisible();
 });
 
@@ -2024,9 +2105,9 @@ test("shows the first draw action without scrolling at 390px in both locales", a
         !!draw &&
         !!question &&
         !!settings &&
-        question.getBoundingClientRect().bottom <=
-          draw.getBoundingClientRect().top &&
         draw.getBoundingClientRect().bottom <=
+          question.getBoundingClientRect().top &&
+        question.getBoundingClientRect().bottom <=
           settings.getBoundingClientRect().top
       );
     });
@@ -2316,7 +2397,7 @@ test("serves the relationship guide and a noindex privacy-safe share preview", a
 
   await expect(
     page.getByRole("heading", {
-      name: /if ai tarot answers feel generic/i,
+      name: /will they reach out first/i,
     }),
   ).toBeVisible();
   await expect(

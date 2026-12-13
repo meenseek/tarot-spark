@@ -1,8 +1,8 @@
 {
   "instantContextNotice": "직접 쓴 질문은 복사할 때만 포함돼요.",
   "metadata": {
-    "title": "타로 스파크",
-    "description": "타로 스파크에서 무료로 카드를 뽑고, 고른 질문과 카드 뜻을 담은 문장을 복사해 평소 쓰는 AI에 물어보세요."
+    "title": "무료 연애 타로 · 속마음과 재회 | 타로 스파크",
+    "description": "그 사람은 나를 어떻게 볼까? 연락할까, 기다릴까? 카드를 직접 고르고 연애와 커리어 고민을 AI와 함께 풀어보세요. 같은 카드로 질문을 바꿀 수도 있어요."
   },
   "brand": "tarot-spark",
   "heading": "카드를 뽑아보세요.",
@@ -12,7 +12,7 @@
   "contextLabel": "내 상황 더하기",
   "contextInputLabel": "상황이나 궁금한 점",
   "contextOptional": "선택",
-  "contextHelp": "직접 쓴 질문은 다른 AI에 복사할 때만 반영돼요. 바로 해석은 선택한 주제·추천 질문만 사용해요. 공유·분석에는 남지 않아요. 개인정보·회사 기밀은 적지 마세요.",
+  "contextHelp": "직접 쓴 내용은 복사할 질문에만 담겨요. 개인정보나 기밀은 적지 마세요.",
   "contextCountLabel": "{count}/{max}자",
   "topicSelectorLabel": "무엇을 볼까요?",
   "topicSelectorDescription": "넓은 주제로 바로 뽑거나, 아래에서 질문을 골라도 돼요.",
@@ -40,7 +40,6 @@
   "editNextIntro": "이전 질문과 설정을 가져왔어요. 그대로 쓰거나 바꿔서 새 카드를 뽑으세요. 뽑기 전에는 이전 카드 결과로 돌아갈 수 있어요.",
   "cancelEdit": "이전 카드 결과로 돌아가기",
   "workspaceLabel": "내 카드와 AI 질문",
-  "cardMarkLabel": "타로 카드 앞면",
   "sharedReading": {
     "heading": "누군가 tarot-spark 리딩을 공유했어요.",
     "intro": "카드와 AI 질문을 살펴보세요. 질문을 복사하거나 내 카드를 새로 뽑을 수 있어요.",
@@ -50,17 +49,20 @@
     "generate": "AI에게 바로 질문하기",
     "questionNotice": "바로 해석을 요청하면 직접 쓴 내용이 OpenAI로 전송돼요. 개인정보나 기밀은 적지 마세요.",
     "editQuestion": "내 질문 쓰기·수정",
-    "editQuestionHelp": "질문을 수정한 뒤 같은 카드로 다시 해석을 요청할 수 있어요.",
+    "editQuestionHelp": "같은 카드로 새 질문을 해보세요. 이전 답변은 전송되지 않으니 필요한 상황을 함께 적어주세요.",
     "loading": "카드의 흐름을 정리하고 있어요…",
     "cancel": "해석 취소하기",
     "retry": "다시 시도하기",
     "unavailable": "해석을 불러오지 못했어요. 다시 시도하거나 질문을 복사해 다른 AI에서 이어서 읽어보세요.",
     "disclosure": "AI가 카드의 상징을 읽어 전하는 이야기입니다.",
     "resultHeading": "AI 카드 흐름 해석",
-    "entryIntro": "카드를 뽑고, 궁금한 이야기의 AI 해석을 여기서 읽어보세요.",
+    "entryIntro": "가입 없이 무료로, 지금 궁금한 이야기를 AI가 바로 읽어드려요.",
     "available": "이 주제는 여기서 바로 해석할 수 있어요.",
     "unsupportedTopic": "이 주제는 바로 해석을 지원하지 않아요. 질문을 복사해 사용하는 AI에 물어보세요.",
-    "koreanOnly": "바로 해석은 한국어에서만 지원해요. 질문을 복사해 사용하는 AI에 물어보세요."
+    "koreanOnly": "바로 해석은 한국어에서만 지원해요. 질문을 복사해 사용하는 AI에 물어보세요.",
+    "ready": "내 카드 해석 보기",
+    "previous": "직전 해석 다시 보기",
+    "follow": "같은 카드로 또 물어보기"
   },
   "promptReady": "AI에 물어볼 질문이 준비됐어요.",
   "promptContextIncluded": "작성한 상황도 질문에 담았어요.",
@@ -99,6 +101,25 @@
   "socialImageAlt": "별빛 타로 카드 세 장과 tarot-spark 이름이 있는 공유 이미지",
   "shareTitle": "tarot-spark 리딩",
   "shareText": "{topicLabel} 타로 질문: {cardNames}",
-  "placeholderCardName": "카드를 기다리는 중",
-  "editLocaleNotice": "언어를 바꾸면 준비 중인 변경은 취소되고 이전 카드 결과로 돌아가요."
+  "editLocaleNotice": "언어를 바꾸면 준비 중인 변경은 취소되고 이전 카드 결과로 돌아가요.",
+  "deck": {
+    "choose": "직접 고르거나 한 번에 뽑으세요",
+    "card": "뒷면 카드",
+    "order": "선택 순서",
+    "undo": "다시 누르면 선택이 풀려요",
+    "ready": "순서대로 펼쳐 볼까요?",
+    "reveal": "고른 카드 펼치기",
+    "fill": "나머지 자동으로 뽑기",
+    "contact": "먼저 연락할까?",
+    "feelings": "날 어떻게 볼까?",
+    "browse": "연애 타로 질문 30개 보기",
+    "sample": "타로 스파크 카드 그림",
+    "silence": "끊기는 연락",
+    "manager": "상사의 시선",
+    "move": "이직할까?",
+    "interview": "면접 강점",
+    "priority": "우선순위",
+    "focus": "에너지 배분",
+    "delay": "미루는 이유"
+  }
 }

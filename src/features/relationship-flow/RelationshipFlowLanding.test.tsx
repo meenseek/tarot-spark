@@ -11,7 +11,7 @@ describe("RelationshipFlowLanding", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: /if ai tarot answers feel generic/i,
+        name: /will they reach out first/i,
       }),
     ).toBeInTheDocument();
     expect(
@@ -72,7 +72,7 @@ describe("RelationshipFlowLanding", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: /ai 타로 답변이 뻔하다면/i,
+        name: /내가 먼저 연락하지 않아도/i,
       }),
     ).toBeInTheDocument();
     expect(
@@ -81,7 +81,14 @@ describe("RelationshipFlowLanding", () => {
     expect(
       screen.getByRole("heading", { name: "AI에 요청할 답변" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/질문을 평소 쓰는 AI에 붙여 넣으면/)).toBeVisible();
+    expect(
+      screen.getByText(/버튼이 보이면.*질문을 평소 쓰는 AI에 붙여 넣으면/),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /OpenAI 전송 안내가 보이면.*안내가 없으면.*복사할 질문/u,
+      ),
+    ).toBeVisible();
     expect(screen.getByRole("link", { name: "English" })).toHaveAttribute(
       "href",
       "/relationship-flow",

@@ -409,3 +409,73 @@ body {
     animation-delay: 0ms !important;
   }
 }
+
+.ts-hand {
+  padding: 1.25rem 0 0.875rem;
+}
+
+.ts-pick {
+  aspect-ratio: 5 / 8;
+  min-height: 3.5rem;
+  cursor: pointer;
+}
+
+.ts-pick-art {
+  transform: translateY(var(--pick-rise, 0)) rotate(var(--pick-angle, 0deg));
+  transition: transform var(--ts-motion-base) var(--ts-motion-ease);
+}
+
+.ts-pick:first-child,
+.ts-pick:last-child {
+  --pick-rise: 12%;
+  --pick-angle: -10deg;
+}
+
+.ts-pick:nth-child(2),
+.ts-pick:nth-child(6) {
+  --pick-rise: 3%;
+  --pick-angle: -6deg;
+}
+
+.ts-pick:nth-child(3),
+.ts-pick:nth-child(5) {
+  --pick-rise: -2%;
+  --pick-angle: -3deg;
+}
+
+.ts-pick:nth-child(4) {
+  --pick-rise: -4%;
+}
+
+.ts-pick:nth-child(5) {
+  --pick-angle: 3deg;
+}
+
+.ts-pick:nth-child(6) {
+  --pick-angle: 6deg;
+}
+
+.ts-pick:last-child {
+  --pick-angle: 10deg;
+}
+
+.ts-pick:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+@media (hover: hover) {
+  .ts-pick:enabled:hover .ts-pick-art {
+    transform: translateY(-10%);
+  }
+}
+
+.ts-pick[aria-pressed="true"] .ts-pick-art {
+  transform: translateY(-16%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-pick-art {
+    transition: none;
+  }
+}

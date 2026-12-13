@@ -55,7 +55,9 @@ import {
   type ShareOutcome,
 } from "./analytics";
 import { CardOverview } from "./components/CardOverview";
-import { CardSpread } from "./components/CardSpread";
+import { DrawDeck } from "./components/DrawDeck";
+import { TarotCardArt } from "@/components/visual/TarotCardArt";
+import { getRelationshipQuestionPath } from "@/features/relationship-questions/paths";
 import { SituationContextInput } from "./components/SituationContextInput";
 import { CurrentPromptCustomization } from "./components/CurrentPromptCustomization";
 import type { InstantReadingStatus } from "./components/InstantReadingPanel";
@@ -89,6 +91,24 @@ import {
 } from "./reading-session";
 import type { CopyState, InstagramImageStatus, ShareFeedback } from "./types";
 import type { TarotExperienceViewMode } from "./TarotExperience";
+
+const shortcuts = {
+  relationship: [
+    ["first-contact", "contact"],
+    ["how-they-see-me", "feelings"],
+    ["broken-contact-pattern", "silence"],
+  ],
+  career: [
+    ["career-manager-view", "manager"],
+    ["career-stay-or-prepare", "move"],
+    ["career-interview-strengths", "interview"],
+  ],
+  self: [
+    ["self-priority-now", "priority"],
+    ["self-energy-focus", "focus"],
+    ["self-repeating-delay", "delay"],
+  ],
+} as const;
 
 const kakaoSdkScriptId = "kakao-javascript-sdk";
 const kakaoSdkScriptUrl =
@@ -213,6 +233,7 @@ export function TarotExperienceClient({
     value: InstantReading;
     onView: () => void;
   }>();
+  const [previousReading, setPreviousReading] = useState<InstantReading>();
   const [instantReadingStatus, setInstantReadingStatus] =
     useState<InstantReadingStatus>("idle");
   const drawSequenceIdRef = useRef(0);
@@ -229,6 +250,7 @@ export function TarotExperienceClient({
   const resultViewCurrentlyVisibleRef = useRef(false);
   const resultViewTargetRef = useRef<HTMLElement | null>(null);
   const readingWorkspaceRef = useRef<HTMLElement | null>(null);
+  const editorRef = useRef<HTMLDetailsElement | null>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const editHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const editTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -795,7 +817,10 @@ export function TarotExperienceClient({
       return;
     }
 
-    if (instantReadingQuestionAvailable) resetInstantReading();
+    if (instantReadingQuestionAvailable) {
+      if (instantReading) setPreviousReading(instantReading.value);
+      resetInstantReading();
+    }
 
     dispatchSession({
       type: "SET_CURRENT_PRIVATE_CONTEXT",
@@ -825,12 +850,12 @@ export function TarotExperienceClient({
     }
   }
 
-  function startDraw(event: MouseEvent<HTMLButtonElement>) {
+  function startDraw(event: MouseEvent<HTMLButtonElement>, picks: DrawnCard[]) {
     if (session.mode === "result") {
       return;
     }
 
-    performDraw(event, formInputs, "DRAW_COMMIT");
+    performDraw(event, formInputs, "DRAW_COMMIT", picks);
   }
 
   function redraw(event: MouseEvent<HTMLButtonElement>) {
@@ -843,7 +868,9 @@ export function TarotExperienceClient({
     event: MouseEvent<HTMLButtonElement>,
     inputs: typeof formInputs,
     action: "DRAW_COMMIT" | "REDRAW_COMMIT",
+    picks?: DrawnCard[],
   ) {
+    setPreviousReading(undefined);
     resetInstantReading();
     shouldScrollToResultRef.current = true;
     resultScrollBehaviorRef.current = event.detail > 0 ? "smooth" : "auto";
@@ -859,7 +886,7 @@ export function TarotExperienceClient({
     });
 
     const spread = getSpread(tarotData.spreads, inputs.spreadId);
-    const drawnCards = drawCards(tarotData.cards, spread.cardCount);
+    const drawnCards = picks ?? drawCards(tarotData.cards, spread.cardCount);
     const nextDrawSequenceId = drawSequenceIdRef.current + 1;
     drawSequenceIdRef.current = nextDrawSequenceId;
     setDrawSequenceId(nextDrawSequenceId);
@@ -1399,6 +1426,7 @@ export function TarotExperienceClient({
         currentCustomization={
           viewMode === "generator" && session.mode === "result" ? (
             <CurrentPromptCustomization
+              editorRef={editorRef}
               contextCountLabel={contextCountLabel}
               contextPlaceholder={currentTopic?.contextPlaceholder ?? ""}
               copy={copy}
@@ -1414,6 +1442,7 @@ export function TarotExperienceClient({
           currentResult?.inputs.privateContext.trim().length,
         )}
         instagramImageStatus={instagramImageStatus}
+        previousReading={previousReading}
         instantReading={instantReading?.value}
         onInstantReadingView={instantReading?.onView}
         instantReadingEnabled={
@@ -1447,9 +1476,27 @@ export function TarotExperienceClient({
         resultActions={
           viewMode === "generator" && session.mode === "result" ? (
             <div className="grid gap-2 sm:flex sm:flex-wrap">
+              {instantReadingStatus === "success" &&
+                instantReadingQuestionAvailable && (
+                  <Button
+                    className="ts-primary-action sm:grow"
+                    type="button"
+                    onClick={() => {
+                      const editor = editorRef.current;
+                      if (!editor) return;
+                      editor.open = true;
+                      const field = editor.querySelector("textarea");
+                      field?.focus();
+                      field?.select();
+                    }}
+                  >
+                    {copy.instantReading.follow}
+                  </Button>
+                )}
               <Button
                 className={
                   instantReadingStatus === "success" &&
+                  !instantReadingQuestionAvailable &&
                   !currentResult?.inputs.privateContext.trim()
                     ? "ts-primary-action"
                     : "ts-secondary-action"
@@ -1458,6 +1505,7 @@ export function TarotExperienceClient({
                 disabled={!isHydrated}
                 onClick={redraw}
                 {...(instantReadingStatus === "success" &&
+                !instantReadingQuestionAvailable &&
                 !currentResult?.inputs.privateContext.trim()
                   ? {}
                   : { tone: "neutral" as const, variant: "outline" as const })}
@@ -1538,6 +1586,53 @@ export function TarotExperienceClient({
         topics={tarotData.topics}
       />
 
+      <div className="grid grid-cols-3 gap-1" data-testid="quick-questions">
+        {shortcuts[selectedDomainId].map(([id, label]) => (
+          <button
+            type="button"
+            className="min-h-11 rounded-ts-control border border-ts-border bg-ts-surface px-1 text-xs font-medium text-ts-action hover:bg-ts-blush focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ts-action aria-pressed:border-ts-action aria-pressed:bg-ts-blush sm:text-sm"
+            key={id}
+            aria-pressed={formInputs.questionId === id}
+            disabled={!isHydrated}
+            onClick={() =>
+              formInputs.questionId === id
+                ? clearPublicQuestion()
+                : choosePublicQuestion(id)
+            }
+          >
+            {copy.deck[label]}
+          </button>
+        ))}
+      </div>
+      {selectedQuestion && (
+        <p
+          className="text-sm font-semibold text-ts-ink"
+          data-testid="draw-question"
+        >
+          {selectedQuestion.title}
+        </p>
+      )}
+      {formInputs.topicId === "money-life" ? (
+        <p
+          className="rounded-ts-control border border-ts-gold/50 bg-ts-blush px-4 py-3 text-sm font-medium leading-6 text-ts-ink"
+          data-testid="money-reading-disclaimer"
+        >
+          {copy.moneyDisclaimer}
+        </p>
+      ) : null}
+
+      <DrawDeck
+        key={formInputs.spreadId}
+        cards={tarotData.cards}
+        count={selectedSpread.cardCount}
+        copy={copy}
+        disabled={!isHydrated}
+        drawLabel={drawButtonLabel}
+        onDraw={startDraw}
+        onCancel={
+          session.mode === "edit-next-draw" ? cancelEditNextDraw : undefined
+        }
+      />
       <SituationContextInput
         contextCountLabel={contextCountLabel}
         contextPlaceholder={
@@ -1549,36 +1644,6 @@ export function TarotExperienceClient({
         userContext={formInputs.privateContext}
       />
 
-      {formInputs.topicId === "money-life" ? (
-        <p
-          className="rounded-ts-control border border-ts-gold/50 bg-ts-blush px-4 py-3 text-sm font-medium leading-6 text-ts-ink"
-          data-testid="money-reading-disclaimer"
-        >
-          {copy.moneyDisclaimer}
-        </p>
-      ) : null}
-
-      <div
-        className={`grid gap-2 ${
-          session.mode === "edit-next-draw" ? "sm:grid-cols-2" : ""
-        }`}
-        data-testid="reading-setup-actions"
-      >
-        {session.mode === "edit-next-draw" && (
-          <Button
-            className="ts-secondary-action"
-            onClick={cancelEditNextDraw}
-            tone="neutral"
-            type="button"
-            variant="outline"
-          >
-            {copy.cancelEdit}
-          </Button>
-        )}
-        <Button className="ts-primary-action" onClick={startDraw} type="button">
-          {drawButtonLabel}
-        </Button>
-      </div>
       <PublicQuestionPicker
         copy={copy}
         groups={visibleQuestionGroups}
@@ -1665,14 +1730,26 @@ export function TarotExperienceClient({
           <p className="text-xs leading-5 text-ts-muted">{copy.disclaimer}</p>
         </div>
       ) : (
-        <CardSpread
-          cardMarkLabel={copy.cardMarkLabel}
-          cards={[]}
-          cardCount={selectedSpread.cardCount}
-          placeholderCardName={copy.placeholderCardName}
-          retryLabel={copy.instantReading.retry}
-          revealSequence={0}
-        />
+        <figure data-testid="deck-preview" className="grid gap-6 py-5">
+          <div className="flex items-center justify-center px-4">
+            {(["the-fool", "the-lovers", "the-star"] as const).map((cardId) => (
+              <div
+                className="relative aspect-[5/7] w-1/3 overflow-hidden rounded-ts-control shadow-ts-card first:-rotate-12 last:rotate-12 even:z-10 even:-translate-y-4"
+                key={cardId}
+              >
+                <TarotCardArt
+                  cardId={cardId}
+                  retryLabel={copy.instantReading.retry}
+                  loading="lazy"
+                  sizes="120px"
+                />
+              </div>
+            ))}
+          </div>
+          <figcaption className="text-center text-sm text-ts-muted">
+            {copy.deck.sample}
+          </figcaption>
+        </figure>
       )}
     </section>
   );
@@ -1837,6 +1914,12 @@ export function TarotExperienceClient({
           href={dailyQuestionPath}
         >
           {copy.dailyQuestionLink}
+        </Link>
+        <Link
+          href={getRelationshipQuestionPath(locale)}
+          className="mx-auto inline-flex min-h-11 items-center text-sm font-semibold text-ts-action underline underline-offset-4"
+        >
+          {copy.deck.browse}
         </Link>
         {drawStatus}
       </section>

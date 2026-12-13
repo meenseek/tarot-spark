@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "title": "Why AI Tarot Readings Feel Generic | tarot-spark",
-    "description": "See why AI tarot answers sound generic, compare a grounded three-card relationship example, and build a prompt with reality checks. No signup."
+    "title": "Will They Reach Out First? Three-Card Love Tarot | Tarot Spark",
+    "description": "Explore a one-sided texting pattern with Justice, the Queen of Swords and the Six of Pentacles. Then pick three cards for your own relationship question."
   },
   "cardArtRetry": "Try again",
-  "eyebrow": "Fix a generic AI tarot reading",
-  "heading": "If AI tarot answers feel generic, try a clearer relationship question.",
-  "intro": "Asking only about the future can lead to vague AI answers when the cards and their meanings are missing. This example uses three cards to explore two possible readings, what remains unknown, what to check, and one next step. You can draw your own cards and make a question the same way.",
+  "eyebrow": "A three-card love reading",
+  "heading": "Will they reach out first if I stop texting?",
+  "intro": "Do you always seem to be the one reaching out? See how three cards tell a story about who makes the effort and what might change.",
   "heroCtaButton": "Draw three cards",
   "benefitsHeading": "From drawing cards to an AI answer",
   "benefits": [
@@ -40,47 +40,27 @@
   ],
   "exampleEyebrow": "Three-card example",
   "exampleHeading": "Justice + Queen of Swords + Six of Pentacles: could this relationship become more balanced?",
-  "exampleBody": "First, use the three meanings to answer the question. Then separate what you can check through behavior. The cards do not establish another person's feelings or guarantee an outcome.",
+  "exampleBody": "“I make the plans and send the first text. Can we meet each other halfway?”",
   "exampleDetails": [
     {
       "title": "Starting question",
-      "body": "“How do these cards suggest that this relationship could become more balanced, and what can I check in reality?”"
+      "body": "“If I take a step back, will they reach out?”"
     },
     {
       "title": "What the cards suggest",
-      "body": "These cards suggest that clearer responsibilities and respect for each person's boundaries could make the relationship more balanced. The cards alone cannot show whether that change is already happening."
+      "body": "There’s room for them to take the initiative. They seem more likely to reach out if you tell them you’d love for them to plan the next date than if you quietly wait."
     },
     {
       "title": "Card meanings",
-      "body": "Justice points to fair judgment, accountability, and the consequences of choice. Queen of Swords points to discernment, independence, and clear honest boundaries. Six of Pentacles points to fairness and balance in giving and receiving support. These meanings support reflection; they do not prove that the relationship is fair."
+      "body": "Justice asks who carries the work of keeping you connected. The Queen of Swords gives you the words to name the part you’re tired of doing alone."
     },
     {
       "title": "How the cards connect",
-      "body": "The cards connect through clear boundaries and responsibilities that are actually shared. They cannot show whether the relationship already works this way."
-    },
-    {
-      "title": "Two possible interpretations",
-      "body": "The imbalance may be a temporary problem that improves when one responsibility becomes clear. It may also be a lasting pattern in which one person's needs and effort carry more weight. Both interpretations may partly fit, or neither may fit."
+      "body": "The Six of Pentacles brings the give-and-take into focus. A simple “I’ll come to you this week” might mean more to you than a grand declaration."
     },
     {
       "title": "What to check",
-      "body": "For the next week, record whether one agreed task is done on time, who starts it, and how many reminders it takes."
-    },
-    {
-      "title": "What remains unknown",
-      "body": "The cards cannot establish private feelings, guarantee future effort, or determine whether the relationship is safe and suitable."
-    },
-    {
-      "title": "When to reconsider",
-      "body": "If the agreement holds without reminders, a temporary problem seems more plausible. If the task is repeatedly missed, reconsider whether this is a lasting pattern. If the agreement was unclear or unrealistic, set both interpretations aside and find a better way to check."
-    },
-    {
-      "title": "Next step and when to stop",
-      "body": "Write down one small change in responsibility and a date to review it in a week. Regardless of which interpretation seems right, stop if work expands without agreement, a boundary is mocked, pressure or retaliation appears, safety becomes a concern, or that date arrives."
-    },
-    {
-      "title": "Reflection",
-      "body": "Am I judging fairness by balanced words or by responsibility that continues in observable behavior?"
+      "body": "When you talk about seeing each other again, notice whether they make room in their schedule and suggest a day."
     }
   ],
   "faqHeading": "Relationship tarot prompt FAQ",

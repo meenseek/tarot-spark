@@ -19,7 +19,7 @@ export function SiteHeader({
 
   return (
     <header
-      className="flex flex-col gap-4 border-b border-ts-divider pb-6 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-wrap items-center justify-between gap-2 border-b border-ts-divider pb-3 sm:pb-6"
       data-testid="site-header"
     >
       <BrandLink className={brandLinkClassName} href={brandHref}>

@@ -33,7 +33,7 @@ export function TopicSelector({
 
   return (
     <div className="ts-topic-choice grid gap-3" data-testid="topic-choice">
-      <div className="grid gap-1">
+      <div className="sr-only @min-[40rem]/reading-setup:not-sr-only">
         <p className="font-semibold text-ts-ink">{heading}</p>
         <p className="text-xs leading-5 text-ts-muted" id={descriptionId}>
           {description}

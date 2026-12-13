@@ -1448,7 +1448,7 @@ test("keeps Korean result title words intact without changing English", async ({
     await page.goto(`/ko?cards=${cards}`, { waitUntil: "domcontentloaded" });
     await page.evaluate(() => document.fonts.ready);
     for (const [id, text] of [
-      ["prompt-ready-heading", "AI에 물어볼 질문이 준비됐어요."],
+      ["prompt-ready-heading", "내 카드 해석 보기"],
     ] as const) {
       const heading = page.locator(`#${id}`);
       await expect(heading).toBeVisible();

@@ -1,7 +1,9 @@
+import type { Ref } from "react";
 import type { TarotReadingCopy } from "../i18n";
 import { SituationContextInput } from "./SituationContextInput";
 
 type CurrentPromptCustomizationProps = {
+  readonly editorRef: Ref<HTMLDetailsElement>;
   readonly contextCountLabel: string;
   readonly contextPlaceholder: string;
   readonly copy: TarotReadingCopy;
@@ -11,6 +13,7 @@ type CurrentPromptCustomizationProps = {
 };
 
 export function CurrentPromptCustomization({
+  editorRef,
   contextCountLabel,
   contextPlaceholder,
   copy,
@@ -20,6 +23,7 @@ export function CurrentPromptCustomization({
 }: CurrentPromptCustomizationProps) {
   return (
     <details
+      ref={editorRef}
       className="group rounded-ts-control border border-ts-divider bg-ts-surface"
       data-testid="current-prompt-customization"
       suppressHydrationWarning
