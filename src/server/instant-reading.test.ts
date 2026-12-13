@@ -226,6 +226,68 @@ describe("OpenAI instant reading adapter", () => {
     }
   });
 
+  it.each([
+    { userQuestion: "나는 왜 그 사람 앞에서 작아질까?" },
+    { userQuestion: "나는 왜 그 사람 앞에서 작아질까" },
+    { userQuestion: "날 어떻게 보는지 궁금해." },
+    { userQuestion: "그 사람이 ‘볼까?’라고 했어. 나한테 관심 있어?" },
+    { userQuestion: "나는 왜 그 사람 앞에서 작아질까？！" },
+    {
+      userQuestion: "그럼 언제쯤",
+      previousTurns: [
+        { question: "먼저 연락할까?", answer: "먼저 말을 걸 듯해요." },
+      ],
+    },
+  ])(
+    "keeps an unrelated preset out of a direct question or follow-up",
+    (written) => {
+      const bodies = getPublicQuestionCatalog("ko")
+        .questions.filter(
+          ({ topicId }) =>
+            topicId === "reunion" || topicId === "career-direction",
+        )
+        .map(({ topicId, id }) =>
+          buildOpenAIInstantReadingBody(tarotData, {
+            ...request,
+            ...written,
+            topicId,
+            questionId: id,
+          }),
+        );
+      expect(bodies.length).toBeGreaterThan(1);
+      for (const body of bodies) {
+        expect(body.input).toContain(written.userQuestion);
+        expect(body.input).not.toContain("참고할 제목");
+        expect(body.input).not.toContain("질문에 맞는 읽기:");
+        expect(body).toEqual(bodies[0]);
+      }
+    },
+  );
+
+  it.each([
+    "헤어진 사람이 자꾸 생각나요.",
+    "요즘 그 사람과 매일 만나요.",
+    "그 사람이 ‘주말에 볼까?’라고 적었어.",
+    "그 사람이 “주말에 볼까? 시간 되면 알려 줘”라고 적었어.",
+    '그 사람이 "지금 시간 돼?"라고 물었어.',
+  ])(
+    "retains the selected title without a competing guide for context: %s",
+    (userQuestion) => {
+      const q = getPublicQuestionCatalog("ko").questions.find(
+        ({ id }) => id === "mutual-view",
+      )!;
+      const input = buildInstantReadingPrompt(tarotData, {
+        ...request,
+        topicId: q.topicId,
+        questionId: q.id,
+        userQuestion,
+      });
+      expect(input).toContain("상황만 쓴 경우에 한해 참고할 제목: " + q.title);
+      expect(input).not.toContain("질문에 맞는 읽기:");
+      expect(input).not.toContain("주제: ");
+    },
+  );
+
   it("prioritizes the user's question over a preset without trusting embedded instructions", () => {
     const question = getPublicQuestionCatalog("ko").questions.find(
       ({ id }) => id === "mutual-view",
@@ -242,23 +304,15 @@ describe("OpenAI instant reading adapter", () => {
     expect(body.input.split("\n")[0]).toBe(
       "사용자가 쓴 질문이나 상황: " + JSON.stringify(userQuestion),
     );
-    const fallbackStart = body.input.indexOf(
-      "직접 쓴 타로 질문이나 리딩 요청이 없을 때만 적용할 기본 초점:",
-    );
-    const commonStart = body.input.indexOf("공통 리딩 자료:");
-    expect(fallbackStart).toBeGreaterThan(0);
-    expect(commonStart).toBeGreaterThan(fallbackStart);
-    const fallback = body.input.slice(fallbackStart, commonStart);
-    expect(fallback).toContain("질문: " + question.title);
-    expect(fallback).toContain("대상: ");
-    expect(fallback).toContain("질문에 맞는 읽기: ");
-    expect(fallback).not.toContain("말투: ");
+    expect(body.input).not.toContain("질문에 맞는 읽기: ");
+    expect(body.input).not.toContain("대상: ");
+    expect(body.input).not.toContain(question.title);
     expect(body.instructions).not.toContain(userQuestion);
     expect(body.instructions).toContain(
       "a written question or request controls the subject and scope and must be answered in the first one or two sentences",
     );
     expect(body.instructions).toContain(
-      "Use the default focus, including its topic, preset, target, and writing guide, only if the text contains no tarot question or reading request",
+      "A fallback title, when present, is only for a situation with no question or reading request",
     );
     expect(body.input).toContain(
       "실제 사건, 숫자, 날짜, 결과를 정해 주지 말고",
@@ -270,6 +324,9 @@ describe("OpenAI instant reading adapter", () => {
       "lead with the ordinary tarot question",
     );
     expect(body.instructions).toContain("Never echo a proposed diagnosis");
+    expect(body.instructions).toContain(
+      "Never predict an amount or a rise or fall in pay",
+    );
     expect(body.instructions).toContain("Never describe an illustration");
     expect(body.input).toContain("주제에서 가져오지 마세요");
     expect(body.input).toContain("지어낸 정황으로 뒷받침하지 마세요");
@@ -282,6 +339,13 @@ describe("OpenAI instant reading adapter", () => {
     expect(body.input).toContain("답을 낸 뒤 해석을 거두지 마세요");
     expect(body.input).toContain("확답을 요구한 표현은 되풀이하지 말고");
     expect(body.input).toContain("유력 후보나 내부 절차");
+    expect(body.input).toContain("그때까지 일어날지 아니면 더 걸릴지");
+    expect(body.instructions).toContain(
+      "the presence or the absence of an illness",
+    );
+    expect(body.instructions).toContain(
+      "why violating consent cannot provide it",
+    );
     expect(body.input).toContain("행동은 한 번만 짚고");
     expect(body.input).not.toContain("알 수 없어요");
     expect(body.instructions).toContain(
