@@ -132,7 +132,7 @@ tested candidates, not a claim that every model or effort was compared or that
 Terra is generally superior.
 
 The candidate for evaluation sends one Responses request per reading with
-GPT-6.2 Sol, `medium` effort and a 2,400-token total output bound, including
+GPT-6.3 Astra, `medium` effort and a 2,400-token total output bound, including
 hidden reasoning. The model and generation settings are fixed across eligible public
 questions, topics, styles, spreads and draws. Writing profiles select the
 question's intent and perspective. They do not route requests between models.
@@ -162,14 +162,15 @@ rejected output remains a failed first attempt. Development and fresh release
 evidence must validate the complete candidate; historical model comparisons
 do not establish its quality or latency.
 
-For current Standard short-context requests, budget proofs reserve $2.50 input
-and $10 output per million tokens for Sol. Earlier Luna evidence retains its
-original $0.50 input and $0.50 output assumptions. These input reserves cover the
+For Standard short-context requests, reserve $10 for input and $40 for output
+per million tokens for GPT-6.3 Astra. Earlier estimates used $2.50 for input
+and $10 for output for Sol, and $0.50 for each for Luna. Input reserves cover the
 default 30-minute cache-write rates; cache writes are non-additive and no
 cached-read savings are assumed.
 Pricing evidence does not establish writing quality. See the
 [Luna model](https://developers.openai.com/api/docs/models/gpt-6-luna),
 [Sol model](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
+[Astra model](https://developers.openai.com/api/docs/models/gpt-6.3-astra),
 [pricing](https://developers.openai.com/api/docs/pricing) and
 [cache billing](https://developers.openai.com/api/docs/guides/prompt-caching).
 
@@ -324,7 +325,7 @@ Before the first evaluation call and again before public activation:
 Use the current official references when checking these facts:
 
 - [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
-- [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
+- [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
 - [API subscription credits](https://developers.openai.com/api/docs/guides/chatgpt-api-credits)
 - [API data controls](https://developers.openai.com/api/docs/guides/your-data)
 - [API pricing](https://developers.openai.com/api/docs/pricing)
