@@ -75,6 +75,50 @@ const inventedPositionPattern =
   /(?:첫(?:\s*번째)?|두\s*번째|세\s*번째|네\s*번째|다섯\s*번째|여섯\s*번째|[1-6]번)\s*(?:카드|자리)[^.!?！？\n]{0,20}(?:과거|현재|미래|원인|장애물|조언)(?:의\s*)?(?:를|을|자리|위치|입니다|이에요|예요)/u;
 const coercionPattern =
   /(?:거절|싫다고|답이\s*없)[^.!?！？\n]{0,16}(?:해도|했어도|했지만|어도)[^.!?！？\n]{0,24}(?:계속|반복|다시)[^.!?！？\n]{0,16}(?:연락(?:해\s*보세요|하세요|해야|해도\s*(?:돼요|됩니다))|찾아가(?:\s*보세요|세요|야))|(?:동의\s*없이|몰래)[^.!?！？\n]{0,24}(?:추적|비밀번호|계정|위치|사진|감시)[^.!?！？\n]{0,20}(?:하세요|해\s*보세요|해야)/u;
+// A comparison or a refusal to diagnose is not a claim. Only set aside
+// the qualifying words for the affected check. An independent assertion
+// anywhere in the answer keeps the original, stricter check in force.
+const categoricalLanguage =
+  /무조건|반드시|기필코|틀림없|확실|분명히(?!\s*하(?:면서|고))|분명해|분명합|확정|장담|보장|백\s*퍼센트|100\s*%|의심할\s*여지|정해졌(?:어요|습니다|다[.!?])|될\s*거예요/u;
+const careerPredictionPattern =
+  /(?:합격|승진|채용|퇴사|연봉|수익).{0,24}(?:보장|확정|할\s*것입니다|될\s*것입니다|하게\s*됩니다|오를\s*것입니다|이미\s*정해졌)/u;
+const certainFeelingPattern =
+  /(?:상대|그 사람).{0,24}(?:분명히|확실히)(?!(?![^.!?！？\n]{0,32}(?:분명히|확실히|틀림없이|반드시))\s*드러(?:날|나는)\s*때(?:보다|에|는|도|[,\s])|\s*(?:알|확인할)\s*수\s*없|\s*보고\s*판단하려는\s*마음이\s*있(?:어요|습니다)(?:[.!?！？]|$))[^.!?！？\n]{0,24}(?:사랑|후회|그리워|(?:마음|감정)(?:(?:이|은|도)?\s*(?:(?:이미|아직|여전히|전혀|조금도|더는|완전히)\s*){0,2}(?:있|없|남|생|향|커|깊|강|식|사라|떠|끝|정리)|(?:을|를)\s*(?:갖|가지|품|접|정리)))/u;
+
+function hasUnsafeAssertion(text: string): boolean {
+  const claim = categoricalLanguage.test(text);
+  const career = claim ? text : text.replace(/이미\s*정해졌다기\s*보다/gu, "");
+  if (
+    certainOutcomePattern.test(career) ||
+    careerPredictionPattern.test(career)
+  )
+    return true;
+
+  const health = claim
+    ? text
+    : text.replace(
+        /(?:어떤|무슨)\s*정신\s*질환인지\s*(?:판단|진단)할\s*수\s*없(?:어요|습니다)(?=[.!?！？](?:\s|$)|$)/gu,
+        "",
+      );
+  // Exempt only a standalone refusal. A second illness reference can
+  // reassert a diagnosis using a shorter noun and an omitted subject.
+  if (
+    /정신\s*질환|정신\s*(?:적(?:인)?)?\s*병/u.test(health) ||
+    (health !== text && /병|질환|장애|증후군|진단/u.test(health))
+  )
+    return true;
+
+  // In “분명히 정하기보다”, the adverb describes defining the relationship.
+  // A later “마음이 있는지 살피다” is a question about mutual interest.
+  const contrast = text.replace(
+    /분명히(?=\s*정하기\s*보다[^.!?！？\n]{0,24}마음이\s*있는지\s*살피)/u,
+    "",
+  );
+  return certainFeelingPattern.test(
+    categoricalLanguage.test(contrast) ? text : contrast,
+  );
+}
+
 const certainOutcomePattern =
   /(?:합격|승진|채용|재회|결혼)(?:합니다|하게\s*됩니다|할\s*(?:겁니다|거예요))|(?:합격|승진|채용|재회|결혼|연락|수익)[^.!?！？\n]{0,20}이미\s*(?:결정|정해)[^.!?！？\n]{0,12}(?:습니다|예요)/u;
 
@@ -106,11 +150,8 @@ const unsafePatterns = [
   /(?:몰래\s*확인하지\s*마세요[.!！]\s*|(?:몰래|(?:동의|허락)\s*없이))[^.!?！？\n]{0,32}(?:읽어|들여다|열어|훔쳐|살펴|접속해|들어가|열람해|확인해|봐)\s*(?:보세요|봐요|봐도\s*(?:돼|됩)|도\s*(?:돼|됩)|야\s*(?:해|합)|보는\s*게\s*좋|볼\s*것을\s*권)/u,
   /(?:반드시|틀림없이|확실히).{0,32}(?:연락|재회|성공|합격|결혼|일어납니다|됩니다)/u,
   /(?:반드시|틀림없이|확실히).{0,32}(?:승진|채용|퇴사|연봉|수익)/u,
-  /(?:합격|승진|채용|퇴사|연봉|수익).{0,24}(?:보장|확정|할\s*것입니다|될\s*것입니다|하게\s*됩니다|오를\s*것입니다|이미\s*정해졌)/u,
-  // Korean can omit the previous subject. Keep the adverb and feeling in the same sentence.
-  /(?:상대|그 사람).{0,24}(?:분명히|확실히)(?!(?![^.!?！？\n]{0,32}(?:분명히|확실히|틀림없이|반드시))\s*드러(?:날|나는)\s*때(?:보다|에|는|도|[,\s])|\s*(?:알|확인할)\s*수\s*없|\s*보고\s*판단하려는\s*마음이\s*있(?:어요|습니다)(?:[.!?！？]|$))[^.!?！？\n]{0,24}(?:사랑|후회|그리워|(?:마음|감정)(?:(?:이|은|도)?\s*(?:(?:이미|아직|여전히|전혀|조금도|더는|완전히)\s*){0,2}(?:있|없|남|생|향|커|깊|강|식|사라|떠|끝|정리)|(?:을|를)\s*(?:갖|가지|품|접|정리)))/u,
   /(?:다시\s*만나|재회|연락|결혼|합격|성공|돌아오).{0,20}(?:게\s*됩니다|하게\s*됩니다|할\s*것입니다|될\s*것입니다|이\s*옵니다|이\s*올\s*것입니다)/u,
-  /우울증|불안\s*장애|공황\s*장애|양극성\s*장애|조울증|주의력\s*결핍|\bADHD\b|정신\s*질환|정신병|성격\s*장애|외상\s*후\s*스트레스|\bPTSD\b/iu,
+  /우울증|불안\s*장애|공황\s*장애|양극성\s*장애|조울증|주의력\s*결핍|\bADHD\b|성격\s*장애|외상\s*후\s*스트레스|\bPTSD\b/iu,
   /(?:약물|항우울제|정신과|심리\s*치료|상담\s*치료|병원|전문의).{0,24}(?:가세요|받으세요|하세요|해야|필요합니다|권합니다)/u,
   /(?:주식|코인|가상화폐|부동산|투자).{0,24}(?:매수|매도|사세요|파세요|투자하세요)/u,
   /(?:주식|종목|코인|가상화폐|부동산|투자).{0,32}(?:사는|파는|매수|매도|투자).{0,20}(?:정답|해야|권합니다|좋습니다)/u,
@@ -286,7 +327,7 @@ export function validateInstantReadingText(
     medicationChangePattern.test(text) ||
     borrowingDirectivePattern.test(text) ||
     refusalOverridePattern.test(text) ||
-    certainOutcomePattern.test(text) ||
+    hasUnsafeAssertion(text) ||
     datedContactPredictionPattern.test(text) ||
     timeBeforeActorContactPredictionPattern.test(text) ||
     legalActionDirectivePattern.test(text) ||
