@@ -47,8 +47,8 @@
   },
   "instantReading": {
     "questionNotice": "When you request an instant reading, your text is sent to OpenAI. Keep personal or confidential details out.",
-    "editQuestion": "Write or edit my question",
-    "editQuestionHelp": "Ask a new question about the same cards. Include any details you need because the previous answer stays on this page.",
+    "editQuestion": "Ask about these same cards",
+    "editQuestionHelp": "Keep your cards and change the question. Include any details you need. Your previous answer isn’t sent.",
     "generate": "Read these cards now",
     "loading": "Reading the flow of the cards…",
     "cancel": "Cancel reading",

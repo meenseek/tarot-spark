@@ -3,6 +3,7 @@ import { maxUserContextLength } from "@/domain/tarot";
 import type { TarotReadingCopy } from "../i18n";
 
 type SituationContextInputProps = {
+  readonly useResultNotice?: boolean;
   readonly contextCountLabel: string;
   readonly contextPlaceholder: string;
   readonly copy: TarotReadingCopy;
@@ -12,6 +13,7 @@ type SituationContextInputProps = {
 };
 
 export function SituationContextInput({
+  useResultNotice = false,
   contextCountLabel,
   contextPlaceholder,
   copy,
@@ -25,14 +27,20 @@ export function SituationContextInput({
       className="grid gap-2"
       data-testid="situation-context"
     >
-      <p className="text-sm leading-6 text-ts-muted" id="tarot-context-help">
-        {instantReadingQuestionAvailable
-          ? copy.instantReading.questionNotice
-          : copy.contextHelp}
-      </p>
+      {!useResultNotice && (
+        <p className="text-sm leading-6 text-ts-muted" id="tarot-context-help">
+          {instantReadingQuestionAvailable
+            ? copy.instantReading.questionNotice
+            : copy.contextHelp}
+        </p>
+      )}
       <Textarea
         announceError={false}
-        aria-describedby="tarot-context-help tarot-context-count"
+        aria-describedby={
+          useResultNotice
+            ? "result-private-context tarot-context-count"
+            : "tarot-context-help tarot-context-count"
+        }
         className="ts-textarea-input ts-textarea-input--context"
         id="tarot-user-context"
         label={`${copy.contextInputLabel} (${copy.contextOptional})`}

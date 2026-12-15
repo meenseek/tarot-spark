@@ -49,6 +49,7 @@ export function CurrentPromptCustomization({
         </p>
 
         <SituationContextInput
+          useResultNotice={instantReadingQuestionAvailable}
           contextCountLabel={contextCountLabel}
           contextPlaceholder={contextPlaceholder}
           copy={copy}

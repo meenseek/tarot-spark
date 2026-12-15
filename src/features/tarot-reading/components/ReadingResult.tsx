@@ -126,6 +126,9 @@ export function ReadingResult({
     manualShareUrlRef.current?.select();
   }, [hasShareFailure]);
 
+  const showContextNotice =
+    hasUserContext ||
+    (instantReadingQuestionAvailable && !!currentCustomization);
   const canAsk = instantReadingEnabled && instantReadingStatus !== "success";
   const isLoading = instantReadingStatus === "loading";
   const askFirst =
@@ -183,10 +186,10 @@ export function ReadingResult({
                 {contextNotice}
               </p>
             )}
-            {(hasUserContext || reservePrivateContextSpace) && (
+            {(showContextNotice || reservePrivateContextSpace) && (
               <p
-                aria-hidden={!hasUserContext || undefined}
-                className={`text-xs leading-5 text-ts-muted${hasUserContext ? "" : " invisible"}`}
+                aria-hidden={!showContextNotice || undefined}
+                className={`text-xs leading-5 text-ts-muted${showContextNotice ? "" : " invisible"}`}
                 id="result-private-context"
               >
                 {instantReadingQuestionAvailable
@@ -202,7 +205,7 @@ export function ReadingResult({
               {canAsk && (
                 <Button
                   aria-describedby={
-                    hasUserContext ? "result-private-context" : undefined
+                    showContextNotice ? "result-private-context" : undefined
                   }
                   className={
                     askFirst ? "ts-primary-action" : "ts-secondary-action"
