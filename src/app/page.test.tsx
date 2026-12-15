@@ -525,7 +525,7 @@ describe("Home", () => {
       userQuestion: question,
     });
 
-    fireEvent.click(screen.getByText("내 질문 쓰기·수정"));
+    fireEvent.click(screen.getByText("같은 카드로 질문 쓰기"));
     fireEvent.change(
       screen.getByRole("textbox", { name: /상황이나 궁금한 점/ }),
       {

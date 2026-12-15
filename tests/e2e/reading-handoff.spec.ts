@@ -64,11 +64,24 @@ for (const width of [390, 1280]) {
     await contextField.fill(question);
     await page.getByRole("button", { name: "카드 3장 뽑기" }).click();
     const resultActions = page.getByTestId("prompt-ready");
-    const editor = resultActions.getByText("내 질문 쓰기·수정");
+    const editor = resultActions.getByText("같은 카드로 질문 쓰기");
     const ask = resultActions.getByRole("button", {
       name: "AI에게 바로 질문하기",
     });
     await expect(editor).toBeVisible();
+    const notice = resultActions.getByText(/직접 쓴 내용이 OpenAI로 전송/);
+    await expect(notice).toHaveCount(1);
+    await expect(notice).toBeVisible();
+    await editor.click();
+    await expect(contextField).toHaveAccessibleDescription(/OpenAI/);
+    await expect(notice).toHaveCount(1);
+    await contextField.fill("");
+    await expect(notice).toBeVisible();
+    await expect(contextField).toHaveAccessibleDescription(/OpenAI/);
+    await contextField.fill(question);
+    await expect(notice).toBeVisible();
+    await editor.click();
+    await expect(notice).toBeVisible();
     await expect(ask).toHaveAccessibleDescription(/OpenAI/);
     expect(requests).toHaveLength(0);
     await ask.click();
