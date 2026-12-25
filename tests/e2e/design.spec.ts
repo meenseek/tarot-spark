@@ -712,12 +712,32 @@ for (const ko of [true, false]) {
         const radio = page.getByRole("radio", { name, exact: true });
         await expect(radio).toBeVisible();
         const target = page
-          .locator(".ts-choice-card--setting")
+          .locator(".ts-card-count__option")
           .filter({ has: radio });
         const box = await target.boundingBox();
         expect(box?.height, `${width}px choice height`).toBeGreaterThanOrEqual(
           48,
         );
+        const centerOffset = await target.evaluate((el) => {
+          const face = el.querySelector(".ts-card-count__face");
+          if (!face) throw new Error("Segment face missing");
+          const text = document.createRange();
+          text.selectNodeContents(face);
+          const box = el.getBoundingClientRect();
+          const line = text.getBoundingClientRect();
+          return {
+            x: Math.abs(box.x + box.width / 2 - line.x - line.width / 2),
+            y: Math.abs(box.y + box.height / 2 - line.y - line.height / 2),
+          };
+        });
+        expect(
+          centerOffset.x,
+          `${width}px ${name} horizontal center`,
+        ).toBeLessThanOrEqual(1);
+        expect(
+          centerOffset.y,
+          `${width}px ${name} vertical center`,
+        ).toBeLessThanOrEqual(1);
         expect(
           await target.evaluate(
             (el) =>
@@ -736,14 +756,16 @@ for (const ko of [true, false]) {
       });
       await expect(quick).toBeChecked();
       const quickBox = await page
-        .locator(".ts-choice-card--setting")
+        .locator(".ts-card-count__option")
         .filter({ has: quick })
         .boundingBox();
       const deepBox = await page
-        .locator(".ts-choice-card--setting")
+        .locator(".ts-card-count__option")
         .filter({ has: deep })
         .boundingBox();
       expect(quickBox?.y).toBe(deepBox?.y);
+      expect(quickBox?.width).toBe(deepBox?.width);
+      expect(quickBox?.height).toBe(deepBox?.height);
       expect(deepBox?.x).toBeGreaterThan(quickBox?.x ?? 0);
       const deckBox = await page.getByTestId("draw-deck").boundingBox();
       expect((deepBox?.y ?? 0) + (deepBox?.height ?? 0)).toBeLessThanOrEqual(
@@ -808,7 +830,7 @@ for (const ko of [true, false]) {
         "career-direction",
       );
 
-      await expect(preferences).toHaveClass(/ts-choice-group--settings/);
+      await expect(preferences.locator(".ts-card-count__track")).toHaveCount(1);
 
       const picker = page.getByTestId("public-question-picker");
       await picker.locator(":scope > summary").click();
@@ -1073,40 +1095,53 @@ test("preserves app-owned textarea geometry after package styles", async ({
   await expect(generatedPrompt).toHaveCSS("padding", "16px");
 });
 
-test("leaves choice-card colors with the package in forced-colors mode", async ({
+test("keeps native segmented selection and keyboard focus in forced colors", async ({
   page,
 }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/");
-
   const quick = page.getByRole("radio", { name: /Quick 3-card/ });
-  const quickCard = page.locator(".ts-choice-card").filter({ has: quick });
-
-  expect(
-    await quickCard.evaluate((element) => {
-      const style = getComputedStyle(element);
-
-      return {
-        background: style.getPropertyValue("--mt-radio-card-background").trim(),
-        border: style.getPropertyValue("--mt-radio-card-border-color").trim(),
-        borderWidth: style
-          .getPropertyValue("--mt-radio-card-border-width")
-          .trim(),
-        selectedBackground: style
-          .getPropertyValue("--mt-radio-card-background-selected")
-          .trim(),
-        selectedBorder: style
-          .getPropertyValue("--mt-radio-card-border-color-selected")
-          .trim(),
-      };
-    }),
-  ).toEqual({
-    background: "Canvas",
-    border: "CanvasText",
-    borderWidth: "1px",
-    selectedBackground: "Canvas",
-    selectedBorder: "Highlight",
+  const deep = page.getByRole("radio", { name: /Deep 6-card/ });
+  const quickFace = page
+    .locator(".ts-card-count__option")
+    .filter({ has: quick })
+    .locator(".ts-card-count__face");
+  const deepFace = page
+    .locator(".ts-card-count__option")
+    .filter({ has: deep })
+    .locator(".ts-card-count__face");
+  const system = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.forcedColorAdjust = "none";
+    document.body.append(probe);
+    const read = (value: string) => {
+      probe.style.color = value;
+      return getComputedStyle(probe).color;
+    };
+    const result = {
+      highlight: read("Highlight"),
+      highlightText: read("HighlightText"),
+    };
+    probe.remove();
+    return result;
   });
+  await expect(quick).toBeChecked();
+  await expect(quickFace).toHaveCSS("background-color", system.highlight);
+  await expect(quickFace).toHaveCSS("color", system.highlightText);
+  await expect(quickFace).toHaveCSS("border-top-color", system.highlight);
+  await expect(deepFace).not.toHaveCSS("background-color", system.highlight);
+  await tabTo(page, quick);
+  await expect(quickFace).toHaveCSS("outline-style", "solid");
+  await expect(quickFace).toHaveCSS("outline-width", "2px");
+  await expect(quickFace).toHaveCSS("outline-color", system.highlight);
+  await page.keyboard.press("ArrowRight");
+  await expect(deep).toBeFocused();
+  await expect(deep).toBeChecked();
+  await expect(quick).not.toBeChecked();
+  await expect(deepFace).toHaveCSS("background-color", system.highlight);
+  await expect(deepFace).toHaveCSS("color", system.highlightText);
+  await expect(quickFace).not.toHaveCSS("background-color", system.highlight);
+  await expect(deepFace).toHaveCSS("outline-width", "2px");
 });
 
 test("keeps situation-textarea keyboard focus visible in forced colors", async ({
@@ -1129,77 +1164,68 @@ test("keeps situation-textarea keyboard focus visible in forced colors", async (
   await expectVisibleSituationFocus(page, context);
 });
 
-test("keeps adopted choice cards on public tokens and full-card activation", async ({
+test("keeps one native segmented track, visible selection and full-target activation", async ({
   page,
 }) => {
   await page.setViewportSize({ height: 844, width: 390 });
   await page.goto("/");
 
-  const quick = page.getByRole("radio", { name: /Quick 3-card/ });
-  const deep = page.getByRole("radio", { name: /Deep 6-card/ });
-  const quickCard = page.locator(".ts-choice-card").filter({ has: quick });
-  const deepCard = page.locator(".ts-choice-card").filter({ has: deep });
-
+  const count = page.getByTestId("reading-preferences");
+  const track = count.locator(".ts-card-count__track");
+  const quick = count.getByRole("radio", { name: /Quick 3-card/ });
+  const deep = count.getByRole("radio", { name: /Deep 6-card/ });
+  const quickOption = page
+    .locator(".ts-card-count__option")
+    .filter({ has: page.getByRole("radio", { name: /Quick 3-card/ }) });
+  const deepOption = page
+    .locator(".ts-card-count__option")
+    .filter({ has: page.getByRole("radio", { name: /Deep 6-card/ }) });
+  const quickFace = quickOption.locator(".ts-card-count__face");
+  const deepFace = deepOption.locator(".ts-card-count__face");
   await expect(quick).toBeChecked();
-  await expect(quickCard).toBeVisible();
-  await expect(deepCard).toBeVisible();
-  await expect
-    .poll(() =>
-      quickCard.evaluate((element) =>
-        getComputedStyle(element)
-          .getPropertyValue("--mt-radio-card-border-width")
-          .trim(),
-      ),
-    )
-    .toBe("2px");
-  expect(
-    await quickCard.evaluate((element) => {
-      const style = getComputedStyle(element);
-
-      return {
-        background: style.getPropertyValue("--mt-radio-card-background").trim(),
-        border: style.getPropertyValue("--mt-radio-card-border-color").trim(),
-        borderWidth: style
-          .getPropertyValue("--mt-radio-card-border-width")
-          .trim(),
-        selectedBackground: style
-          .getPropertyValue("--mt-radio-card-background-selected")
-          .trim(),
-        selectedBorder: style
-          .getPropertyValue("--mt-radio-card-border-color-selected")
-          .trim(),
-      };
-    }),
-  ).toEqual({
-    background: "#fbf7f2",
-    border: "#8b737f",
-    borderWidth: "2px",
-    selectedBackground: "#e9d2dd",
-    selectedBorder: "#704158",
-  });
-
-  const deepSize = await deepCard.evaluate((element) => ({
+  await expect(quick).toBeEnabled();
+  await expect(quickOption).toBeVisible();
+  await expect(deepOption).toBeVisible();
+  await expect(track).toHaveCSS("border-top-color", "rgb(139, 115, 127)");
+  await expect(track).toHaveCSS("background-color", "rgb(251, 247, 242)");
+  await expect(quickFace).toHaveCSS("background-color", "rgb(233, 210, 221)");
+  await expect(quickFace).toHaveCSS("border-top-color", "rgb(112, 65, 88)");
+  await expect(quickFace).toHaveCSS("font-weight", "600");
+  await expect(deepFace).toHaveCSS("font-weight", "500");
+  await expect(quick).toHaveCSS("opacity", "0");
+  await expect(deep).toHaveCSS("opacity", "0");
+  const deepSize = await deepOption.evaluate((element) => ({
     height: element.clientHeight,
     width: element.clientWidth,
   }));
-  await deepCard.click({
+  expect(deepSize.height).toBeGreaterThanOrEqual(48);
+  await deepOption.click({
     position: { x: deepSize.width - 4, y: deepSize.height / 2 },
   });
   await expect(deep).toBeChecked();
   await expect(quick).not.toBeChecked();
   await page.mouse.move(0, 0);
-  const deepSurface = deepCard.locator(".mt-radio__surface");
-  const quickSurface = quickCard.locator(".mt-radio__surface");
-  await expect(deepSurface).toHaveCSS("background-color", "rgb(233, 210, 221)");
-  await expect(deepSurface).toHaveCSS("border-top-color", "rgb(112, 65, 88)");
-  await expect(quickSurface).toHaveCSS(
-    "background-color",
-    "rgb(251, 247, 242)",
-  );
-  await expect(quickSurface).toHaveCSS(
-    "border-top-color",
-    "rgb(139, 115, 127)",
-  );
+  await expect(deepFace).toHaveCSS("background-color", "rgb(233, 210, 221)");
+  await expect(deepFace).toHaveCSS("border-top-color", "rgb(112, 65, 88)");
+  await expect(deepFace).toHaveCSS("font-weight", "600");
+  await expect(quickFace).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(quickFace).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+  await expect(quickFace).toHaveCSS("font-weight", "500");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(deep).toBeFocused();
+  await expect(deepFace).toHaveCSS("outline-style", "solid");
+  await expect(deepFace).toHaveCSS("outline-width", "2px");
+  await expect(deepFace).toHaveCSS("outline-color", "rgb(112, 65, 88)");
+  await page.keyboard.press("ArrowLeft");
+  await expect(quick).toBeFocused();
+  await expect(quick).toBeChecked();
+  await expect(deep).not.toBeChecked();
+  await expect(quickFace).toHaveCSS("outline-width", "2px");
+  await expect(
+    page.getByRole("button", { name: "Draw 3 cards", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByTestId("reading-result-observer")).toHaveCount(0);
 });
 
 test("keeps active, hover, pressed, and keyboard-focus states explicit", async ({

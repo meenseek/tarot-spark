@@ -354,16 +354,19 @@ describe("visual design system contract", () => {
       /\.ts-privacy-option\s*{[^}]*--mt-checkbox-card-min-height:\s*5rem;[^}]*--mt-checkbox-card-padding:\s*0\.75rem;[^}]*--mt-checkbox-card-gap:\s*0\.75rem;/,
     );
     expect(css).toMatch(
-      /\.ts-choice-card\s*{[^}]*--mt-radio-card-body-gap:\s*0\.25rem;[^}]*--mt-radio-card-label-font-weight:\s*600;[^}]*--mt-radio-card-description-line-height:\s*1\.25rem;/,
+      /\.ts-card-count__track\s*{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);[^}]*border:\s*1px solid var\(--ts-color-border\);/,
+    );
+    expect(css).toMatch(
+      /\.ts-card-count__face\s*{[^}]*min-height:\s*3rem;[^}]*place-items:\s*center;/,
     );
     expect(css).toMatch(
       /@media \(forced-colors:\s*none\)\s*{[\s\S]*?\.ts-privacy-option\s*{[^}]*--mt-checkbox-card-border-width:\s*1px;[^}]*--mt-checkbox-card-border-color:\s*var\(--ts-color-divider\);[^}]*--mt-checkbox-card-background:\s*var\(--ts-color-canvas\);/,
     );
     expect(css).toMatch(
-      /@media \(forced-colors:\s*none\)\s*{[\s\S]*?\.ts-choice-card\s*{[^}]*--mt-radio-card-border-width:\s*2px;[^}]*--mt-radio-card-border-color:\s*var\(--ts-color-border\);[^}]*--mt-radio-card-background:\s*var\(--ts-color-canvas\);[^}]*--mt-radio-card-border-color-selected:\s*var\(--ts-color-action\);[^}]*--mt-radio-card-background-selected:\s*var\(--ts-color-blush\);/,
+      /\.ts-card-count__input:checked\s*\+\s*\.ts-card-count__face\s*{[^}]*border-color:\s*var\(--ts-color-action\);[^}]*background:\s*var\(--ts-color-blush\);[^}]*font-weight:\s*600;/,
     );
     expect(css).toMatch(
-      /@media \(min-width: 40rem\)\s*{[\s\S]*?\.ts-choice-group--two-column\s*{[^}]*--mt-radio-group-options-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/,
+      /\.ts-card-count__input:focus-visible\s*\+\s*\.ts-card-count__face\s*{[^}]*outline:\s*2px solid var\(--ts-color-action\);[^}]*outline-offset:\s*2px;/,
     );
     expect(css).toMatch(
       /\.ts-field\s+\.ts-textarea-input\s*{[^}]*padding:\s*0\.75rem;[^}]*font-size:\s*1rem;[^}]*line-height:\s*1\.75rem;/,
@@ -389,12 +392,6 @@ describe("visual design system contract", () => {
         announceErrorCount: 2,
         cardAppearanceCount: 2,
         imports: ["Checkbox"],
-        rejectedNativeTags: ["<input"],
-      },
-      "src/features/tarot-reading/components/ReadingPreferences.tsx": {
-        announceErrorCount: 1,
-        cardAppearanceCount: 1,
-        imports: ["Radio", "RadioGroup"],
         rejectedNativeTags: ["<input"],
       },
       "src/features/tarot-reading/components/ReadingResult.tsx": {
@@ -439,6 +436,28 @@ describe("visual design system contract", () => {
         expect(source, relativePath).not.toContain(tag);
       });
     });
+  });
+
+  it("uses product-owned native semantics for the marker-free card count", () => {
+    const source = readFileSync(
+      resolve(
+        process.cwd(),
+        "src/features/tarot-reading/components/ReadingPreferences.tsx",
+      ),
+      "utf8",
+    );
+
+    expect(source).toContain("<fieldset");
+    expect(source).toContain("<legend");
+    expect(source).toContain("<label");
+    expect(source).toContain("<input");
+    expect(source).toContain('type="radio"');
+    expect(source).toContain('name="tarot-spread"');
+    expect(source).toContain("disabled={disabled}");
+    expect(source).toContain("checked={selectedSpreadId === spread.id}");
+    expect(source).not.toContain('role="radio"');
+    expect(source).not.toContain("aria-checked");
+    expect(source).not.toContain("@measure-twice/react");
   });
 
   it("adopts the Measure Twice skip link at the canonical shell boundary", () => {

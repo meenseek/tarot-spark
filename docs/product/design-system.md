@@ -184,11 +184,15 @@ the number or order of its DOM wrappers.
   Explain how the text is used before entry and preserve locale handoff and
   next-draw cancellation. Keep four initial rows and allow resizing.
 - Keep card count directly visible before the deck in setup and next-draw
-  preparation. Use two native radio choices with a visible selected state
-  and at least 48px targets. Do not hide either count behind a disclosure.
+  preparation. Use one shared rounded track with two equal, centered native
+  radio choices and at least 48px targets. Show the selected segment with
+  blush fill, an action inset stroke, and stronger text weight instead of a
+  separate radio dot. Keep visible keyboard focus and forced-color selection.
+  Use product-owned native radio markup because Measure Twice does not expose
+  a marker-free segmented appearance; do not override package-private CSS.
   Keep choices visible but disabled until hydration so the native selected
-  state cannot disagree with the draft. The default draw remains usable
-  without selecting an option.
+  state cannot disagree with the draft. Do not hide either count behind a
+  disclosure. The default draw remains usable without selecting an option.
 - Keep the suggested-question catalog in its own disclosure so direct writing
   and inspiration remain optional.
 - Show the topic, shortcuts, card count, deck and one draw action above the
