@@ -1,4 +1,3 @@
-import { Radio, RadioGroup } from "@measure-twice/react";
 import type { Spread, SpreadId } from "@/domain/tarot";
 import type { TarotReadingCopy } from "../i18n";
 
@@ -18,25 +17,29 @@ export function ReadingPreferences({
   spreads,
 }: ReadingPreferencesProps) {
   return (
-    <RadioGroup
-      announceError={false}
-      className="ts-choice-group ts-choice-group--settings min-w-0"
+    <fieldset
+      className="ts-card-count"
       data-testid="reading-preferences"
       disabled={disabled}
-      legend={copy.spreadSelectorLabel}
-      name="tarot-spread"
-      onValueChange={(value) => onSpreadChange(value as SpreadId)}
-      value={selectedSpreadId}
     >
-      {spreads.map((spread) => (
-        <Radio
-          appearance="card"
-          key={spread.id}
-          label={spread.label}
-          value={spread.id}
-          wrapperClassName="ts-choice-card ts-choice-card--setting"
-        />
-      ))}
-    </RadioGroup>
+      <legend className="ts-card-count__legend">
+        {copy.spreadSelectorLabel}
+      </legend>
+      <div className="ts-card-count__track">
+        {spreads.map((spread) => (
+          <label className="ts-card-count__option" key={spread.id}>
+            <input
+              checked={selectedSpreadId === spread.id}
+              className="ts-card-count__input"
+              name="tarot-spread"
+              onChange={() => onSpreadChange(spread.id)}
+              type="radio"
+              value={spread.id}
+            />
+            <span className="ts-card-count__face">{spread.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

@@ -2116,7 +2116,7 @@ for (const ko of [true, false]) {
       name: ko ? "심화 6장" : "Deep 6-card",
       exact: true,
     });
-    const deepCard = page.locator(".ts-choice-card--setting").filter({
+    const deepCard = page.locator(".ts-card-count__option").filter({
       has: page.getByRole("radio", {
         name: ko ? "심화 6장" : "Deep 6-card",
         exact: true,
@@ -2167,11 +2167,11 @@ for (const ko of [true, false]) {
         (url) => url.searchParams.get("spread") === "deep",
       );
       await page.mouse.move(0, 0);
-      await expect(deepCard.locator(".mt-radio__surface")).toHaveCSS(
+      await expect(deepCard.locator(".ts-card-count__face")).toHaveCSS(
         "background-color",
         "rgb(233, 210, 221)",
       );
-      await expect(deepCard.locator(".mt-radio__surface")).toHaveCSS(
+      await expect(deepCard.locator(".ts-card-count__face")).toHaveCSS(
         "border-top-color",
         "rgb(112, 65, 88)",
       );
