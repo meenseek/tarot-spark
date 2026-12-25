@@ -2092,6 +2092,97 @@ for (const width of [390, 1280]) {
   });
 }
 
+for (const ko of [true, false]) {
+  test(`keeps card count consistent across cold hydration: ${ko ? "ko" : "en"}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    let releaseScripts!: () => void;
+    const scriptsReady = new Promise<void>((resolve) => {
+      releaseScripts = resolve;
+    });
+    let heldScripts = 0;
+    await page.route(/\/_next\/static\/.*\.js(?:\?.*)?$/, async (route) => {
+      heldScripts++;
+      await scriptsReady;
+      await route.continue();
+    });
+    const count = page.getByTestId("reading-preferences");
+    const quick = count.getByRole("radio", {
+      name: ko ? "빠른 3장" : "Quick 3-card",
+      exact: true,
+    });
+    const deep = count.getByRole("radio", {
+      name: ko ? "심화 6장" : "Deep 6-card",
+      exact: true,
+    });
+    const deepCard = page.locator(".ts-choice-card--setting").filter({
+      has: page.getByRole("radio", {
+        name: ko ? "심화 6장" : "Deep 6-card",
+        exact: true,
+      }),
+    });
+    const draw = page.getByTestId("reading-setup-actions").getByRole("button");
+    let providerRequests = 0;
+    await page.route("**/api/reading", async (route) => {
+      providerRequests++;
+      await route.abort();
+    });
+    try {
+      await page.goto(ko ? "/ko" : "/", { waitUntil: "commit" });
+      await expect.poll(() => heldScripts).toBeGreaterThan(0);
+      await expect(page.getByTestId("topic-select")).toBeDisabled();
+      await expect(count).toBeVisible();
+      await expect(quick).toBeDisabled();
+      await expect(deep).toBeDisabled();
+      await expect(quick).toBeChecked();
+      await expect(deep).not.toBeChecked();
+      await page.evaluate(() => document.fonts.ready);
+      const before = await count.boundingBox();
+      const box = await deepCard.boundingBox();
+      if (!box) throw new Error("Card count option is missing.");
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(quick).toBeChecked();
+      await expect(deep).not.toBeChecked();
+      await expect(draw).toHaveAccessibleName(
+        ko ? "카드 3장 뽑기" : "Draw 3 cards",
+      );
+      expect(new URL(page.url()).searchParams.get("spread")).toBeNull();
+
+      releaseScripts();
+      await expect(page.getByTestId("topic-select")).toBeEnabled();
+      await expect(quick).toBeEnabled();
+      await expect(deep).toBeEnabled();
+      await expect(draw).toBeEnabled();
+      await expect(quick).toBeChecked();
+      await expect(deep).not.toBeChecked();
+      expect(await count.boundingBox()).toEqual(before);
+      await deepCard.click();
+      await expect(deep).toBeChecked();
+      await expect(quick).not.toBeChecked();
+      await expect(draw).toHaveAccessibleName(
+        ko ? "카드 6장 뽑기" : "Draw 6 cards",
+      );
+      await expect(page).toHaveURL(
+        (url) => url.searchParams.get("spread") === "deep",
+      );
+      await page.mouse.move(0, 0);
+      await expect(deepCard.locator(".mt-radio__surface")).toHaveCSS(
+        "background-color",
+        "rgb(233, 210, 221)",
+      );
+      await expect(deepCard.locator(".mt-radio__surface")).toHaveCSS(
+        "border-top-color",
+        "rgb(112, 65, 88)",
+      );
+      await expect(page.getByTestId("reading-result-observer")).toHaveCount(0);
+      expect(providerRequests).toBe(0);
+    } finally {
+      releaseScripts();
+    }
+  });
+}
+
 test("shows card count and draw before scrolling at phone widths in both locales", async ({
   page,
 }) => {
