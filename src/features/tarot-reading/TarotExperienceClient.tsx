@@ -1660,6 +1660,13 @@ export function TarotExperienceClient({
         </p>
       ) : null}
 
+      <ReadingPreferences
+        copy={copy}
+        onSpreadChange={chooseSpread}
+        selectedSpreadId={formInputs.spreadId}
+        spreads={tarotData.spreads}
+      />
+
       <DrawDeck
         key={formInputs.spreadId}
         cards={tarotData.cards}
@@ -1700,13 +1707,6 @@ export function TarotExperienceClient({
           {availabilityNotice}
         </p>
       )}
-
-      <ReadingPreferences
-        copy={copy}
-        onSpreadChange={chooseSpread}
-        selectedSpreadId={formInputs.spreadId}
-        spreads={tarotData.spreads}
-      />
 
       <p className="text-xs leading-5 text-ts-muted">{copy.disclaimer}</p>
     </div>

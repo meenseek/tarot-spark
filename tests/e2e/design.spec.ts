@@ -512,8 +512,8 @@ test("uses state-specific generator layouts and one filled result action", async
     .getByTestId("reading-preferences")
     .boundingBox();
   expect(
-    (setupActionsBox?.y ?? 0) + (setupActionsBox?.height ?? 0),
-  ).toBeLessThanOrEqual(preferencesBox?.y ?? 0);
+    (preferencesBox?.y ?? 0) + (preferencesBox?.height ?? 0),
+  ).toBeLessThanOrEqual(setupActionsBox?.y ?? 0);
   await setupDrawButton.scrollIntoViewIfNeeded();
   await expect(setupDrawButton).toBeInViewport();
 
@@ -651,7 +651,9 @@ test("uses state-specific generator layouts and one filled result action", async
 });
 
 for (const ko of [true, false]) {
-  for (const width of [320, 390, 640, 751, 755, 767, 768, 1023, 1024, 1280]) {
+  for (const width of [
+    320, 360, 390, 640, 751, 755, 767, 768, 1023, 1024, 1280,
+  ]) {
     test(`keeps draw settings compact: ${ko ? "ko" : "en"} ${width}px`, async ({
       page,
     }) => {
@@ -693,15 +695,15 @@ for (const ko of [true, false]) {
         expect(panelBox?.width ?? 0).toBeLessThan(stateBox?.width ?? 0);
         await expect(page.getByTestId("topic-select")).toBeInViewport();
       }
-      await expect(form.locator(":scope > details")).toHaveCount(2);
+      await expect(form.locator(":scope > details")).toHaveCount(1);
       await expect(form.getByRole("textbox")).toBeVisible();
       const preferences = page.getByTestId("reading-preferences");
-      const settings = preferences.locator(":scope > summary");
-      await expect(preferences).not.toHaveAttribute("open", "");
-      await expect(settings).toContainText(
-        ko ? /카드 장수.*빠른 3장/ : /Card count.*Quick 3-card/,
+      await expect(preferences).toHaveAccessibleName(
+        ko ? "카드 수" : "Number of cards",
       );
-      await settings.click();
+      await expect(preferences.locator("xpath=ancestor::details")).toHaveCount(
+        0,
+      );
       await expect(form.getByRole("radio")).toHaveCount(2);
       const names = ko
         ? ["빠른 3장", "심화 6장"]
@@ -743,6 +745,13 @@ for (const ko of [true, false]) {
         .boundingBox();
       expect(quickBox?.y).toBe(deepBox?.y);
       expect(deepBox?.x).toBeGreaterThan(quickBox?.x ?? 0);
+      const deckBox = await page.getByTestId("draw-deck").boundingBox();
+      expect((deepBox?.y ?? 0) + (deepBox?.height ?? 0)).toBeLessThanOrEqual(
+        deckBox?.y ?? 0,
+      );
+      if (width <= 390) {
+        await expect(preferences).toBeInViewport({ ratio: 1 });
+      }
       const topic = page.getByTestId("topic-select");
       await expectTopicSelectLayout(
         topic,
@@ -783,8 +792,7 @@ for (const ko of [true, false]) {
         `${width}px overflow`,
       ).toBe(true);
       if (width === 320) {
-        await settings.click();
-        // Measure the default collapsed flow separately from opened choice geometry.
+        // Measure the visible controls without opening any settings.
         expect(
           await draw.evaluate((el) => el.getBoundingClientRect().top + scrollY),
         ).toBeLessThanOrEqual(1400);
@@ -800,12 +808,8 @@ for (const ko of [true, false]) {
         "career-direction",
       );
 
-      if (width === 320) await settings.click();
-      await expect(
-        preferences.locator(".ts-choice-group--settings"),
-      ).toHaveCount(1);
+      await expect(preferences).toHaveClass(/ts-choice-group--settings/);
 
-      await settings.click();
       const picker = page.getByTestId("public-question-picker");
       await picker.locator(":scope > summary").click();
       const options = page.getByTestId("public-question-option");
@@ -846,6 +850,16 @@ test("completes an expanded-question setup by keyboard in short windows", async 
       const picker = page.getByTestId("public-question-picker");
       const summary = picker.locator(":scope > summary");
       await tabTo(page, topic);
+      const quick = form.getByRole("radio", {
+        name: ko ? /빠른 3장/ : /Quick 3-card/,
+      });
+      const deep = form.getByRole("radio", {
+        name: ko ? /심화 6장/ : /Deep 6-card/,
+      });
+      await tabTo(page, quick);
+      await page.keyboard.press("ArrowRight");
+      await expect(deep).toBeChecked();
+      await expect(deep).toBeFocused();
       await tabTo(page, summary);
       await page.keyboard.press("Enter");
       await expect(picker).toHaveAttribute("open", "");
@@ -853,19 +867,7 @@ test("completes an expanded-question setup by keyboard in short windows", async 
       await page.keyboard.press("Enter");
       await expect(picker).not.toHaveAttribute("open", "");
       await expect(summary).toBeFocused();
-      await page.keyboard.press("Tab");
-      const settings = page.getByTestId("reading-preferences");
-      await expect(settings.locator(":scope > summary")).toBeFocused();
-      await page.keyboard.press("Enter");
-      await expect(settings).toHaveAttribute("open", "");
-      await page.keyboard.press("Tab");
-      await expect(
-        form.getByRole("radio", { name: ko ? /빠른 3장/ : /Quick 3-card/ }),
-      ).toBeFocused();
-      await page.keyboard.press("ArrowRight");
-      await expect(
-        form.getByRole("radio", { name: ko ? /심화 6장/ : /Deep 6-card/ }),
-      ).toBeChecked();
+      await expect(deep).toBeChecked();
       await expect(form.getByRole("radio")).toHaveCount(2);
       const draw = page.getByRole("button", {
         name: ko ? "카드 6장 뽑기" : "Draw 6 cards",
@@ -1077,10 +1079,6 @@ test("leaves choice-card colors with the package in forced-colors mode", async (
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/");
 
-  await page
-    .getByTestId("reading-preferences")
-    .locator(":scope > summary")
-    .click();
   const quick = page.getByRole("radio", { name: /Quick 3-card/ });
   const quickCard = page.locator(".ts-choice-card").filter({ has: quick });
 
@@ -1137,10 +1135,6 @@ test("keeps adopted choice cards on public tokens and full-card activation", asy
   await page.setViewportSize({ height: 844, width: 390 });
   await page.goto("/");
 
-  await page
-    .getByTestId("reading-preferences")
-    .locator(":scope > summary")
-    .click();
   const quick = page.getByRole("radio", { name: /Quick 3-card/ });
   const deep = page.getByRole("radio", { name: /Deep 6-card/ });
   const quickCard = page.locator(".ts-choice-card").filter({ has: quick });
@@ -1193,6 +1187,19 @@ test("keeps adopted choice cards on public tokens and full-card activation", asy
   });
   await expect(deep).toBeChecked();
   await expect(quick).not.toBeChecked();
+  await page.mouse.move(0, 0);
+  const deepSurface = deepCard.locator(".mt-radio__surface");
+  const quickSurface = quickCard.locator(".mt-radio__surface");
+  await expect(deepSurface).toHaveCSS("background-color", "rgb(233, 210, 221)");
+  await expect(deepSurface).toHaveCSS("border-top-color", "rgb(112, 65, 88)");
+  await expect(quickSurface).toHaveCSS(
+    "background-color",
+    "rgb(251, 247, 242)",
+  );
+  await expect(quickSurface).toHaveCSS(
+    "border-top-color",
+    "rgb(139, 115, 127)",
+  );
 });
 
 test("keeps active, hover, pressed, and keyboard-focus states explicit", async ({

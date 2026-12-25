@@ -7,7 +7,6 @@
   "brand": "tarot-spark",
   "heading": "카드를 뽑아보세요.",
   "intro": "뽑은 카드로 만든 질문을 복사해 AI에 물어보세요.",
-  "personalizationHeading": "카드 장수",
   "spreadSelectorLabel": "카드 수",
   "contextLabel": "내 상황 더하기",
   "contextInputLabel": "상황이나 궁금한 점",

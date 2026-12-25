@@ -21,10 +21,12 @@ test("keeps an English guide campaign through the first completed reading", asyn
     "relationship-flow",
   );
   const settings = page.getByTestId("reading-preferences");
-  await expect(settings).not.toHaveAttribute("open", "");
-  await expect(settings.locator(":scope > summary")).toContainText(
-    /Card count.*Quick 3-card/,
-  );
+  await expect(
+    settings.getByRole("radio", { name: "Quick 3-card" }),
+  ).toBeChecked();
+  await expect(
+    settings.getByRole("radio", { name: "Deep 6-card" }),
+  ).toBeVisible();
   await expect(page).toHaveURL((url) => {
     return (
       url.pathname === "/" &&

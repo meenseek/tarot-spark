@@ -183,15 +183,15 @@ the number or order of its DOM wrappers.
 - Keep a single optional situation field before the full question picker.
   Explain how the text is used before entry and preserve locale handoff and
   next-draw cancellation. Keep four initial rows and allow resizing.
-- Put card count in a native disclosure, closed by default. Show the selected
-  spread in its summary. Retain two-column radio choices with at least 48px
-  targets. The default draw works without opening the disclosure.
-- Keep the suggested-question catalog in its own disclosure so direct writing,
-  inspiration and optional settings are distinct choices rather than mandatory
-  steps.
-- Show the topic, shortcuts, deck and one draw action above the optional
-  text field and disclosures. Keep the full default draw action visible at
-  360 × 740 and 390 × 844 without an overlay. Allow normal scrolling on
+- Keep card count directly visible before the deck in setup and next-draw
+  preparation. Use two native radio choices with a visible selected state
+  and at least 48px targets. Do not hide either count behind a disclosure.
+  The default draw remains usable without selecting an option.
+- Keep the suggested-question catalog in its own disclosure so direct writing
+  and inspiration remain optional.
+- Show the topic, shortcuts, card count, deck and one draw action above the
+  optional text field and disclosure. Keep the full default draw action visible
+  at 320 × 740, 360 × 740 and 390 × 844 without an overlay. Allow scrolling on
   shorter screens. The desktop example shows labeled sample artwork and
   never represents the upcoming draw.
 - Mount larger 5:7 artwork only while card details are open: 140px on narrow

@@ -139,13 +139,12 @@ describe("Home", () => {
         .getByTestId("reading-preferences")
         .compareDocumentPosition(
           screen.getByRole("button", { name: /Draw \d cards/ }),
-        ) & Node.DOCUMENT_POSITION_PRECEDING,
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     const settings = screen.getByTestId("reading-preferences");
-    expect(settings).not.toHaveAttribute("open");
-    expect(settings.querySelector("summary")).toHaveTextContent("Card count");
-    expect(settings.querySelector("summary")).toHaveTextContent(/Quick 3-card/);
-    settings.setAttribute("open", "");
+    expect(settings).toHaveAccessibleName("Number of cards");
+    expect(settings.closest("details")).toBeNull();
+    expect(screen.getByRole("radio", { name: "Quick 3-card" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Quick 3-card" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Deep 6-card" })).toBeVisible();
     expect(within(settings).getAllByRole("radio")).toHaveLength(2);
@@ -1742,7 +1741,6 @@ describe("Home", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     render(<Home />);
 
-    screen.getByTestId("reading-preferences").setAttribute("open", "");
     fireEvent.click(screen.getByRole("radio", { name: "Deep 6-card" }));
     expect(screen.getByRole("radio", { name: /Deep 6-card/ })).toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: /Draw \d cards/ }));

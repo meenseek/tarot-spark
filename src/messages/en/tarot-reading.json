@@ -7,7 +7,6 @@
   "brand": "tarot-spark",
   "heading": "Draw your cards.",
   "intro": "Copy your card prompt and ask your AI.",
-  "personalizationHeading": "Card count",
   "spreadSelectorLabel": "Number of cards",
   "contextLabel": "Add your situation",
   "contextInputLabel": "Your situation or question",
