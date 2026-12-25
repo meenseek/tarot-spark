@@ -258,10 +258,6 @@ for (const locale of ["ko", "en"] as const) {
         await page.goto(ko ? "/ko" : "/");
         if (count === 6) {
           await page
-            .getByTestId("reading-preferences")
-            .locator(":scope > summary")
-            .click();
-          await page
             .getByRole("radio", { name: ko ? /심화 6장/ : /Deep 6-card/ })
             .check();
         }

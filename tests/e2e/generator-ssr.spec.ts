@@ -29,10 +29,8 @@ test("renders a localized cardless preset without JavaScript", async ({
   );
   await expect(page.locator('input[name="reading-style"]')).toHaveCount(0);
   const settings = page.getByTestId("reading-preferences");
-  await expect(settings).not.toHaveAttribute("open", "");
-  await expect(settings.locator(":scope > summary")).toContainText(
-    /카드 장수.*심화 6장/,
-  );
+  await expect(settings.getByRole("radio", { name: "심화 6장" })).toBeChecked();
+  await expect(settings.getByRole("radio", { name: "빠른 3장" })).toBeVisible();
   await expect(
     page.getByRole("textbox", {
       name: "상황이나 궁금한 점 (선택)",
@@ -44,7 +42,7 @@ test("renders a localized cardless preset without JavaScript", async ({
   );
   await expect(
     page.getByTestId("reading-setup-form").locator(":scope > details"),
-  ).toHaveCount(2);
+  ).toHaveCount(1);
 });
 
 test("renders a selected career question without JavaScript", async ({

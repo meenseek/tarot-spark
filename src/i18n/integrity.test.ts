@@ -206,7 +206,6 @@ const uiCopySchema = {
   brand: "string",
   heading: "string",
   intro: "string",
-  personalizationHeading: "string",
   spreadSelectorLabel: "string",
   contextLabel: "string",
   contextInputLabel: "string",

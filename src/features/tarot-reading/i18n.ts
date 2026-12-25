@@ -14,7 +14,6 @@ export type TarotReadingMessages = {
   readonly brand: string;
   readonly heading: string;
   readonly intro: string;
-  readonly personalizationHeading: string;
   readonly spreadSelectorLabel: string;
   readonly contextLabel: string;
   readonly contextInputLabel: string;
@@ -190,7 +189,6 @@ export function getTarotReadingCopy(locale: Locale): TarotReadingCopy {
     languageSwitchLabel: copy.languageSwitchLabel,
     manualShareUrlLabel: copy.manualShareUrlLabel,
     moneyDisclaimer: copy.moneyDisclaimer,
-    personalizationHeading: copy.personalizationHeading,
     promptReady: copy.promptReady,
     promptContextIncluded: copy.promptContextIncluded,
     promptCopySuccess: copy.promptCopySuccess,

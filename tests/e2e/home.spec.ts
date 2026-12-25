@@ -90,7 +90,6 @@ test("switching to six cards starts a fresh hand", async ({ page }) => {
   const hand = page.getByTestId("draw-deck");
   const cards = hand.getByRole("button");
   await cards.nth(0).click();
-  await openReadingPreferences(page);
   await page.getByRole("radio", { name: "Deep 6-card", exact: true }).check();
   await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "false");
   for (let i = 0; i < 6; i++) await cards.nth(i).click();
@@ -193,17 +192,17 @@ for (const locale of ["ko", "en"] as const) {
         await expect(page.getByTestId("next-reading-action")).toHaveCount(0);
         await expect(page.getByTestId("topic-select")).toHaveValue("love");
         const settings = page.getByTestId("reading-preferences");
-        await expect(settings).not.toHaveAttribute("open", "");
-        await expect(settings.locator(":scope > summary")).toContainText(
-          ko ? /빠른 3장/ : /Quick 3-card/,
-        );
+        await expect(
+          settings.getByRole("radio", {
+            name: ko ? "빠른 3장" : "Quick 3-card",
+          }),
+        ).toBeChecked();
         await expect(context).toHaveValue("");
       }
 
       await page.setViewportSize({ height: 844, width });
       await page.goto(home);
       if (width === 1280) {
-        await openReadingPreferences(page);
         await deep.check();
       }
       await page
@@ -229,7 +228,6 @@ for (const locale of ["ko", "en"] as const) {
 
       await page.getByTestId("topic-select").selectOption("career-direction");
       await expect(context).toHaveValue("");
-      await openReadingPreferences(page);
       await deep.check();
       await brand.click();
       await expectCleanHome();
@@ -242,7 +240,6 @@ for (const locale of ["ko", "en"] as const) {
         .click();
       await page.getByTestId("next-reading-action").click();
       await expect(context).toHaveValue("");
-      await openReadingPreferences(page);
       await deep.check();
       await brand.click();
       await expectCleanHome();
@@ -283,8 +280,7 @@ test("keeps the Korean Instagram campaign through the first draw", async ({
     "relationship-flow",
   );
   const settings = page.getByTestId("reading-preferences");
-  await expect(settings).not.toHaveAttribute("open", "");
-  await expect(settings.locator(":scope > summary")).toContainText(/빠른 3장/);
+  await expect(settings.getByRole("radio", { name: "빠른 3장" })).toBeChecked();
 
   await page.getByRole("button", { name: "카드 3장 뽑기" }).click();
 
@@ -359,7 +355,7 @@ test("carries a question from setup to the copy result", async ({ page }) => {
     await page.setViewportSize({ height: 844, width: 390 });
     await page.goto(ko ? "/ko" : "/");
     const form = page.getByTestId("reading-setup-form");
-    await expect(form.locator(":scope > details")).toHaveCount(2);
+    await expect(form.locator(":scope > details")).toHaveCount(1);
     const context = page.getByRole("textbox", {
       name: ko
         ? "상황이나 궁금한 점 (선택)"
@@ -367,7 +363,6 @@ test("carries a question from setup to the copy result", async ({ page }) => {
       exact: true,
     });
     await expect(context).toHaveValue("");
-    await openReadingPreferences(page);
     await expect(form.getByRole("radio")).toHaveCount(2);
     for (const option of await form.getByRole("radio").all())
       await expect(option).toBeVisible();
@@ -408,7 +403,6 @@ test("carries a question from setup to the copy result", async ({ page }) => {
       "I want to understand what I can change.",
     );
     await context.fill("Discarded draft question");
-    await openReadingPreferences(page);
     await page
       .getByRole("radio", {
         name: ko ? "빠른 3장" : "Quick 3-card",
@@ -556,7 +550,6 @@ for (const readingCase of [
     await page.goto(readingCase.localePath);
 
     if (readingCase.spread === "deep") {
-      await openReadingPreferences(page);
       await page.getByRole("radio", { name: /심화 6장/ }).check();
     }
 
@@ -1832,7 +1825,6 @@ test("creates a six-card prompt while keeping context private", async ({
 }) => {
   await page.goto("/");
 
-  await openReadingPreferences(page);
   await page.getByRole("radio", { name: /Deep 6-card/ }).check();
 
   await page.getByRole("button", { name: "Draw 6 cards" }).click();
@@ -1969,7 +1961,6 @@ for (const width of [390, 1280]) {
     ).toBeVisible();
     await expect(page.getByTestId("situation-context")).toBeVisible();
     if (width === 1280) {
-      await openReadingPreferences(page);
       await page.getByRole("radio", { name: "심화 6장", exact: true }).check();
     }
     await page
@@ -2101,39 +2092,67 @@ for (const width of [390, 1280]) {
   });
 }
 
-test("shows the first draw action without scrolling at 390px in both locales", async ({
+test("shows card count and draw before scrolling at phone widths in both locales", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const ko of [true, false]) {
-    await page.goto(ko ? "/ko" : "/");
-    await page.evaluate(() => document.fonts.ready);
-    const draw = page.getByRole("button", {
-      name: ko ? "카드 3장 뽑기" : "Draw 3 cards",
-      exact: true,
-    });
-    await expect(draw).toBeInViewport({ ratio: 1 });
-    const order = await page.evaluate(() => {
-      const draw = document.querySelector(
-        "[data-testid=reading-setup-actions]",
+  for (const { width, height } of [
+    { width: 320, height: 740 },
+    { width: 360, height: 740 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const ko of [true, false]) {
+      await page.goto(ko ? "/ko" : "/");
+      await page.evaluate(() => document.fonts.ready);
+      const count = page.getByTestId("reading-preferences");
+      const quick = count.getByRole("radio", {
+        name: ko ? "빠른 3장" : "Quick 3-card",
+        exact: true,
+      });
+      const deep = count.getByRole("radio", {
+        name: ko ? "심화 6장" : "Deep 6-card",
+        exact: true,
+      });
+      const draw = page.getByTestId("reading-setup-actions");
+      await expect(count).toBeInViewport({ ratio: 1 });
+      await expect(quick).toBeChecked();
+      await expect(deep).toBeVisible();
+      await expect(draw).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+      const order = await page.evaluate(() => {
+        const selectors = [
+          "[data-testid=reading-preferences]",
+          "[data-testid=draw-deck]",
+          "[data-testid=reading-setup-actions]",
+          "[data-testid=situation-context]",
+        ];
+        const boxes = selectors.map((selector) =>
+          document.querySelector(selector)?.getBoundingClientRect(),
+        );
+        return boxes.every(
+          (box, index) =>
+            box && (!index || boxes[index - 1]!.bottom <= box.top),
+        );
+      });
+      expect(order).toBe(true);
+      await expect(draw.getByRole("button")).toHaveCount(1);
+      await deep.check();
+      await expect(draw.getByRole("button")).toHaveAccessibleName(
+        ko ? "카드 6장 뽑기" : "Draw 6 cards",
       );
-      const question = document.querySelector(
-        "[data-testid=situation-context]",
+      await expect(page.getByTestId("reading-result-observer")).toHaveCount(0);
+      await quick.check();
+      await expect(draw.getByRole("button")).toHaveAccessibleName(
+        ko ? "카드 3장 뽑기" : "Draw 3 cards",
       );
-      const settings = document.querySelector(
-        "[data-testid=reading-preferences]",
+      await deep.check();
+      await draw.getByRole("button").click();
+      await expect(page.getByTestId("card-overview").locator("li")).toHaveCount(
+        6,
       );
-      return (
-        !!draw &&
-        !!question &&
-        !!settings &&
-        draw.getBoundingClientRect().bottom <=
-          question.getBoundingClientRect().top &&
-        question.getBoundingClientRect().bottom <=
-          settings.getBoundingClientRect().top
-      );
-    });
-    expect(order).toBe(true);
+      const ids = new URL(page.url()).searchParams.get("cards")?.split(",");
+      expect(new Set(ids).size).toBe(6);
+    }
   }
 });
 
@@ -2269,7 +2288,6 @@ test("uses one AI action for the first draw and the committed next draw", async 
   await page
     .getByRole("textbox", { name: /상황이나 궁금한 점/ })
     .fill("두 번째 테스트 입력은 복사에만 사용");
-  await page.getByTestId("reading-preferences").locator("summary").click();
   await page.getByRole("radio", { name: "심화 6장", exact: true }).check();
   await page.getByRole("button", { name: "카드 6장 뽑기" }).click();
   await expect(answer).toHaveCount(0);
@@ -2633,13 +2651,6 @@ async function expectRedrawTabOrderAfter(
   await expect(
     page.getByTestId("current-prompt-customization").locator("summary"),
   ).toBeFocused();
-}
-
-async function openReadingPreferences(page: Page) {
-  await page
-    .getByTestId("reading-preferences")
-    .locator(":scope > summary")
-    .click();
 }
 
 async function openCopyContext(page: Page) {
