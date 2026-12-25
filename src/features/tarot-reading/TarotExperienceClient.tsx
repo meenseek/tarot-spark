@@ -1662,6 +1662,7 @@ export function TarotExperienceClient({
 
       <ReadingPreferences
         copy={copy}
+        disabled={!isHydrated}
         onSpreadChange={chooseSpread}
         selectedSpreadId={formInputs.spreadId}
         spreads={tarotData.spreads}

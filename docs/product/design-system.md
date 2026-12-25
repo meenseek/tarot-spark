@@ -186,7 +186,9 @@ the number or order of its DOM wrappers.
 - Keep card count directly visible before the deck in setup and next-draw
   preparation. Use two native radio choices with a visible selected state
   and at least 48px targets. Do not hide either count behind a disclosure.
-  The default draw remains usable without selecting an option.
+  Keep choices visible but disabled until hydration so the native selected
+  state cannot disagree with the draft. The default draw remains usable
+  without selecting an option.
 - Keep the suggested-question catalog in its own disclosure so direct writing
   and inspiration remain optional.
 - Show the topic, shortcuts, card count, deck and one draw action above the

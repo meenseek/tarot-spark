@@ -32,6 +32,12 @@ test("renders a localized cardless preset without JavaScript", async ({
   await expect(settings.getByRole("radio", { name: "심화 6장" })).toBeChecked();
   await expect(settings.getByRole("radio", { name: "빠른 3장" })).toBeVisible();
   await expect(
+    settings.getByRole("radio", { name: "빠른 3장" }),
+  ).toBeDisabled();
+  await expect(
+    settings.getByRole("radio", { name: "심화 6장" }),
+  ).toBeDisabled();
+  await expect(
     page.getByRole("textbox", {
       name: "상황이나 궁금한 점 (선택)",
       exact: true,

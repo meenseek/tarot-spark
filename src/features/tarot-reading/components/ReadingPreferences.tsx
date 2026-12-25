@@ -4,6 +4,7 @@ import type { TarotReadingCopy } from "../i18n";
 
 type ReadingPreferencesProps = {
   readonly copy: TarotReadingCopy;
+  readonly disabled: boolean;
   readonly onSpreadChange: (spreadId: SpreadId) => void;
   readonly selectedSpreadId: SpreadId;
   readonly spreads: readonly Spread[];
@@ -11,6 +12,7 @@ type ReadingPreferencesProps = {
 
 export function ReadingPreferences({
   copy,
+  disabled,
   onSpreadChange,
   selectedSpreadId,
   spreads,
@@ -20,6 +22,7 @@ export function ReadingPreferences({
       announceError={false}
       className="ts-choice-group ts-choice-group--settings min-w-0"
       data-testid="reading-preferences"
+      disabled={disabled}
       legend={copy.spreadSelectorLabel}
       name="tarot-spread"
       onValueChange={(value) => onSpreadChange(value as SpreadId)}
